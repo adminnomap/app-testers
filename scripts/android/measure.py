@@ -85,13 +85,24 @@ def shot(name):
 REC = {"proc": None, "name": None}
 
 
-def record_start(name, seconds=180):
-    """Start a vertical, high-quality screen recording on the device."""
+def record_start(name, seconds=180, size="1080x2400"):
+    """Start a vertical, high-quality screen recording, and make sure it is running."""
     adb("shell", "rm", "-f", f"/data/local/tmp/{name}.mp4")
     REC["name"] = name
+    log = open(OUT / "screenrecord.log", "a", encoding="utf-8")
     REC["proc"] = subprocess.Popen(["adb", "shell", "screenrecord", "--time-limit", str(seconds),
-                                    "--bit-rate", "12000000", "--size", "1080x2400",
-                                    f"/data/local/tmp/{name}.mp4"])
+                                    "--bit-rate", "12000000", "--size", size,
+                                    f"/data/local/tmp/{name}.mp4"],
+                                   stdin=subprocess.DEVNULL, stdout=log, stderr=log)
+    time.sleep(4)
+    if name not in adb("shell", "ls", "/data/local/tmp"):
+        log.write(f"{name}: no file after 4s, retrying without --size\n")
+        log.flush()
+        adb("shell", "rm", "-f", f"/data/local/tmp/{name}.mp4")
+        REC["proc"] = subprocess.Popen(["adb", "shell", "screenrecord", "--time-limit", str(seconds),
+                                        "--bit-rate", "12000000", f"/data/local/tmp/{name}.mp4"],
+                                       stdin=subprocess.DEVNULL, stdout=log, stderr=log)
+        time.sleep(4)
 
 
 def record_stop():
@@ -151,8 +162,12 @@ def main():
             if hit:
                 adb("shell", "input", "tap", str(hit["x"]), str(hit["y"]))
                 entry["tapped"] = hit["text"]
+                tapped_at = time.time()
             else:
                 entry["tapped"] = None
+            if step.get("then_wait_absent"):
+                gone, _ = wait_absent(step["then_wait_absent"], step.get("timeout", 300))
+                entry["then_absent"], entry["then_absent_ms"] = gone, int((time.time() - tapped_at) * 1000)
         if step.get("logcat"):
             (OUT / f"logcat-{step['name']}.txt").write_text(adb("logcat", "-d"), encoding="utf-8")
             entry["logcat"] = f"logcat-{step['name']}.txt"
