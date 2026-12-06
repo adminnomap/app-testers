@@ -18,7 +18,10 @@ tap led anywhere and which answered only with an error, or not at all: a form th
 could not pass (scripts/android/run_agent.sh can hand those to an agent, map=robot+agent).
 
 It never taps a control whose name says it deletes, pays, buys or signs out, and it does
-not scroll: a control below the fold is not opened (the agent can go further).
+not scroll: a control below the fold is not opened (the agent can go further). The one
+exception is a system consent dialog from a package listed in SYSTEM_DIALOGS (Android's
+VPN consent, which stands in front of every filter app): its accept button is tapped and
+the map carries on behind it.
 """
 import argparse
 import json
@@ -42,6 +45,14 @@ DANGER = re.compile(
 DANGER_EXACT = {"x", "×", "✕", "✖", "🗑"}
 SKIP_FIELD = re.compile(r"search|recherch|find|filter|filtr", re.I)
 SYSTEM = {"com.android.systemui"}
+# The system dialogs the robot may accept, and nothing else: package -> the labels it may tap.
+# These are the platform's own consent dialogs that stand in front of an app: Android asks the
+# user to trust an app before it can route traffic, so without this the map stops at the first
+# screen of any VPN, firewall or filter app. A dialog from any other package, or with a label
+# not listed here, still counts as leaving the app: the robot records it and presses Back.
+SYSTEM_DIALOGS = {
+    "com.android.vpndialogs": {"حسنًا", "حسنا", "OK", "Ok", "ok"},
+}
 ERROR = re.compile(r"error|invalid|wrong|required|failed|incorrect|erreur|invalide|obligatoire|[ée]chec|incorrect", re.I)
 
 
@@ -188,6 +199,7 @@ class Crawler:
         self.began = clock()
         self.deadline = self.began + minutes * 60
         self.screens, self.issues, self.left_app = [], [], []
+        self.accepted = []
         self.taps, self.starts, self.number = 0, 0, 0
         self.folder, self.filled, self.view, self.here = None, set(), None, None
 
@@ -213,6 +225,35 @@ class Crawler:
     def in_app(self, view=None):
         view = view or self.view
         return self.app_id in view["packages"]
+
+    def system_dialog_button(self, view=None):
+        """The accept button of a system dialog the robot may tap, or None. Only a package listed in
+        SYSTEM_DIALOGS, and only a label listed for it: nothing else is ever accepted."""
+        view = view or self.view
+        labels = set()
+        for package in view["packages"]:
+            labels |= SYSTEM_DIALOGS.get(package, set())
+        if not labels:
+            return None
+        for control in view["controls"]:
+            if (control["label"] or "").strip() in labels:
+                return control
+        return None
+
+    def accept_dialog(self):
+        """A known system dialog is in front of the app: accept it and carry on. True when the robot
+        is back in the app afterwards, which is what keeps a filter app's map from stopping there."""
+        button = self.system_dialog_button()
+        if button is None:
+            return False
+        package = next((p for p in sorted(self.view["packages"]) if p in SYSTEM_DIALOGS), "")
+        self.tap(button)
+        self.look()
+        if not self.in_app():
+            return False
+        self.accepted.append({"package": package, "control": button["label"].strip(),
+                              "screen": self.here["name"] if self.here else ""})
+        return True
 
     def match(self, view=None):
         view = view or self.view
@@ -383,7 +424,7 @@ class Crawler:
             appeared = self.view["texts"] - before
             if appeared and not any(ERROR.search(t) for t in appeared):
                 screen["answered"] = True   # the screen took the tap (a task added, a message sent): not a dead end
-            if not self.in_app():
+            if not self.in_app() and not self.accept_dialog():
                 self.left_app.append({"screen": screen["name"], "control": control["label"] or control["id"] or "unnamed"})
                 self.phone.back()
                 self.look()
@@ -405,7 +446,8 @@ class Crawler:
         found = [{"name": s["name"], "screens": s["seen"], "path": path_of(s)} for s in self.screens]
         summary = {"mode": "map", "robot": True, "issues": self.issues, "screens_found": found,
                    "blocked": [{"name": s["name"], "path": path_of(s), "screens": s["seen"]} for s in blocked],
-                   "left_app": self.left_app, "taps": self.taps, "starts": self.starts,
+                   "left_app": self.left_app, "accepted_dialogs": self.accepted,
+                   "taps": self.taps, "starts": self.starts,
                    "finished": not self.out_of_budget(), "seconds": round(self.clock() - self.began)}
         (self.results / "findings.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         for n in range(1, self.starts + 1):   # each start of the app is a map maker's path on the map
@@ -424,6 +466,9 @@ class Crawler:
             lines += ["", "## Forms the robot could not pass", "",
                       "With test values in every field, no control of these screens led anywhere:", ""]
             lines += [f"- **{b['name']}**: from {b['path']}" for b in summary["blocked"]]
+        if self.accepted:
+            lines += ["", "## System dialogs the robot accepted", ""]
+            lines += [f"- {x['control']} ({x['package']}) on {x['screen']}" for x in self.accepted]
         if self.left_app:
             lines += ["", "## Controls that leave the app", ""]
             lines += [f"- {x['control']} on {x['screen']}" for x in self.left_app]

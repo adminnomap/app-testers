@@ -242,3 +242,76 @@ class MapStatsTest(unittest.TestCase):
         self.assertNotIn("private", printed.getvalue())
         # no Haiku file: nothing about Haiku
         self.assertNotIn("haiku_first", map_stats.stats(folder, big, folder / "missing.json"))
+
+
+class FakeFilterApp(FakeShop):
+    """A filter app: its whole point sits behind Android's VPN consent dialog, from another
+    package. The robot may accept that one dialog and carry on; nothing else."""
+
+    SCREENS = {
+        "main": ("Protect your phone", [], ["Turn on"]),
+        "on": ("Protection is on", [], ["Settings"]),
+        "settings": ("Settings", [], ["Blocklists"]),
+        "blocklists": ("Blocklist sources", [], []),
+    }
+
+    def restart(self):
+        self.restarts = getattr(self, "restarts", 0) + 1
+        self.stack, self.values, self.focus, self.outside, self.said = ["main"], {}, None, False, {}
+        self.dialog = False
+
+    def xml(self):
+        if self.dialog:
+            ok = node("android.widget.Button", "حسنًا", (400, 1200, 700, 1300), True,
+                      package="com.android.vpndialogs", rid="android:id/button1")
+            body = node("android.widget.TextView", "طلب الاتصال", (0, 800, 1000, 900),
+                        package="com.android.vpndialogs")
+            status = node("android.widget.FrameLayout", "12:00", package="com.android.systemui")
+            return ('<?xml version="1.0"?><hierarchy rotation="0">' + status
+                    + node("android.widget.FrameLayout", package="com.android.vpndialogs", children=body + ok)
+                    + "</hierarchy>")
+        return super().xml()
+
+    def tap(self, x, y):
+        if self.dialog:
+            if 400 <= x <= 700 and 1200 <= y <= 1300:
+                self.taps.append("حسنًا")
+                self.dialog, self.stack = False, ["on"]
+            return
+        if self.stack[-1] == "settings" and 0 <= x <= 1000 and 600 <= y <= 680:
+            self.taps.append("Blocklists")
+            self.stack.append("blocklists")
+            return
+        if self.stack[-1] == "main" and 0 <= x <= 1000 and 600 <= y <= 680:
+            self.taps.append("Turn on")
+            self.dialog = True
+            return
+        super().tap(x, y)
+
+
+class FilterAppTest(unittest.TestCase):
+    def test_the_vpn_dialog_is_accepted_and_the_map_goes_on_behind_it(self):
+        phone = FakeFilterApp()
+        folder = Path(tempfile.mkdtemp())
+        crawler = crawl.Crawler(phone, folder, APP)
+        crawler.run()
+        summary = crawler.report("layla")
+        names = [s["name"] for s in summary["screens_found"]]
+        self.assertIn("Protection is on", names)
+        self.assertIn("Blocklist sources", names)
+        self.assertEqual(summary["left_app"], [])
+        self.assertEqual(summary["accepted_dialogs"][0]["package"], "com.android.vpndialogs")
+        self.assertEqual(summary["accepted_dialogs"][0]["control"], "حسنًا")
+        self.assertIn("System dialogs the robot accepted", (folder / "report.md").read_text())
+
+    def test_a_dialog_from_another_package_is_not_accepted(self):
+        class Other(FakeFilterApp):
+            def xml(self):
+                return super().xml().replace("com.android.vpndialogs", "com.example.someotherapp")
+
+        phone = Other()
+        crawler = crawl.Crawler(phone, Path(tempfile.mkdtemp()), APP)
+        crawler.run()
+        summary = crawler.report("layla")
+        self.assertEqual(summary["accepted_dialogs"], [])
+        self.assertEqual(len(summary["left_app"]), 1)
