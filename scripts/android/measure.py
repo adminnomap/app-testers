@@ -181,6 +181,22 @@ def main():
             x, y = step["tap_xy"]
             adb("shell", "input", "tap", str(x), str(y))
             entry["tapped_xy"] = [x, y]
+        if step.get("tap_until"):
+            spec = step["tap_until"]
+            ok = False
+            tries = int(spec.get("tries", 4))
+            for _ in range(tries):
+                if find(screen_text(), spec["until"]):
+                    ok = True
+                    break
+                hit = find(screen_text(), [spec["label"]])
+                if hit:
+                    x = hit["x"] + int(spec.get("dx", 0))
+                    y = hit["y"] + int(spec.get("dy", 0))
+                    adb("shell", "input", "tap", str(x), str(y))
+                    entry.setdefault("tap_until_xy", []).append([x, y])
+                time.sleep(float(spec.get("settle", 2)))
+            entry["tap_until_ok"] = ok
         if step.get("logcat"):
             (OUT / f"logcat-{step['name']}.txt").write_text(adb("logcat", "-d"), encoding="utf-8")
             entry["logcat"] = f"logcat-{step['name']}.txt"
