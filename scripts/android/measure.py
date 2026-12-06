@@ -114,6 +114,9 @@ def main():
                 entry["tapped"] = hit["text"]
             else:
                 entry["tapped"] = None
+        if step.get("shell"):
+            entry["shell"] = step["shell"]
+            entry["shell_output"] = adb("shell", *step["shell"].split(" ")).strip()[:2000]
         if step.get("swipe"):
             adb("shell", "input", "swipe", *[str(v) for v in step["swipe"]])
             time.sleep(1)
