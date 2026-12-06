@@ -1,262 +1,44 @@
 {
-  "name": "nazzel 1.0.7 tour: clean screenshots, behaviour checks, vimeo error + engine details",
+  "name": "nazzel 1.0.7 take: rehearsal download + pause/resume + gallery, then one continuous take",
   "app_id": "com.nazzel.app",
   "cold_start": false,
   "steps": [
-    {
-      "name": "launch",
-      "shell": "am force-stop com.nazzel.app; am start -n com.nazzel.app/.MainActivity",
-      "settle": 5
-    },
-    {
-      "name": "waiver",
-      "settle": 3
-    },
-    {
-      "name": "accept-legal",
-      "tap": "موافق",
-      "wait_after": [
-        "الصق اللينك"
-      ],
-      "timeout": 90
-    },
-    {
-      "name": "home",
-      "settle": 2
-    },
-    {
-      "name": "settings",
-      "tap": "الإعدادات",
-      "settle": 3
-    },
-    {
-      "name": "settings-dump",
-      "shell": "uiautomator dump /sdcard/t1.xml >/dev/null 2>&1; grep -o 'text=\"[^\"]*\"' /sdcard/t1.xml | sort -u"
-    },
-    {
-      "name": "wifi-tap",
-      "tap": "واي فاي بس",
-      "settle": 2
-    },
-    {
-      "name": "wifi-dump",
-      "shell": "uiautomator dump /sdcard/t2.xml >/dev/null 2>&1; grep -o 'text=\"[^\"]*\"' /sdcard/t2.xml | sort -u | head -12"
-    },
-    {
-      "name": "wifi-restore",
-      "tap": "واي فاي بس",
-      "settle": 2
-    },
-    {
-      "name": "speed-tap",
-      "tap": "حد السرعة",
-      "settle": 3
-    },
-    {
-      "name": "speed-dump",
-      "shell": "uiautomator dump /sdcard/t3.xml >/dev/null 2>&1; grep -o 'text=\"[^\"]*\"' /sdcard/t3.xml | sort -u | head -20"
-    },
-    {
-      "name": "speed-back",
-      "shell": "input keyevent 4",
-      "settle": 2
-    },
-    {
-      "name": "private-tap",
-      "tap": "المجلد الخاص",
-      "settle": 3
-    },
-    {
-      "name": "private-dump",
-      "shell": "uiautomator dump /sdcard/t4.xml >/dev/null 2>&1; grep -o 'text=\"[^\"]*\"' /sdcard/t4.xml | sort -u | head -20"
-    },
-    {
-      "name": "private-back",
-      "shell": "input keyevent 4",
-      "settle": 2
-    },
-    {
-      "name": "about-tap",
-      "tap": "عن التطبيق",
-      "settle": 3
-    },
-    {
-      "name": "about-dump",
-      "shell": "uiautomator dump /sdcard/t5.xml >/dev/null 2>&1; grep -o 'text=\"[^\"]*\"' /sdcard/t5.xml | sort -u | head -20"
-    },
-    {
-      "name": "about-back",
-      "shell": "input keyevent 4",
-      "settle": 2
-    },
-    {
-      "name": "share-chooser",
-      "shell": "am force-stop com.nazzel.app; am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT https://www.youtube.com/watch?v=dQw4w9WgXcQ",
-      "settle": 5
-    },
-    {
-      "name": "tap-nazzel",
-      "tap_until": {
-        "label": "نزّل",
-        "dx": -60,
-        "until": [
-          "الصق اللينك"
-        ],
-        "tries": 5,
-        "settle": 3
-      }
-    },
-    {
-      "name": "landed",
-      "settle": 2
-    },
-    {
-      "name": "landed-dump",
-      "shell": "uiautomator dump /sdcard/t6.xml >/dev/null 2>&1; grep -o 'text=\"[^\"]*\"' /sdcard/t6.xml | sort -u | head -30"
-    },
-    {
-      "name": "probe",
-      "tap": "تحميل",
-      "settle": 6
-    },
-    {
-      "name": "sheet-dump",
-      "shell": "uiautomator dump /sdcard/t7.xml >/dev/null 2>&1; grep -o 'text=\"[^\"]*\"' /sdcard/t7.xml | sort -u"
-    },
-    {
-      "name": "pick",
-      "tap": "360p",
-      "settle": 4
-    },
-    {
-      "name": "progress",
-      "settle": 2
-    },
-    {
-      "name": "progress-dump",
-      "shell": "uiautomator dump /sdcard/t8.xml >/dev/null 2>&1; grep -o 'text=\"[^\"]*\"' /sdcard/t8.xml | sort -u | head -30"
-    },
-    {
-      "name": "pause-tap",
-      "tap": "إيقاف",
-      "settle": 2
-    },
-    {
-      "name": "pause-dump",
-      "shell": "uiautomator dump /sdcard/t9.xml >/dev/null 2>&1; grep -o 'text=\"[^\"]*\"' /sdcard/t9.xml | sort -u | head -30"
-    },
-    {
-      "name": "resume-tap",
-      "tap": "استئناف",
-      "settle": 2
-    },
-    {
-      "name": "resume-dump",
-      "shell": "uiautomator dump /sdcard/t10.xml >/dev/null 2>&1; grep -o 'text=\"[^\"]*\"' /sdcard/t10.xml | sort -u | head -30"
-    },
-    {
-      "name": "shade-open",
-      "swipe": [
-        540,
-        8,
-        540,
-        1500,
-        300
-      ],
-      "settle": 3
-    },
-    {
-      "name": "shade-dump",
-      "shell": "uiautomator dump /sdcard/t11.xml >/dev/null 2>&1; grep -o 'text=\"[^\"]*\"' /sdcard/t11.xml | sort -u | head -25"
-    },
-    {
-      "name": "shade-close",
-      "swipe": [
-        540,
-        1500,
-        540,
-        100,
-        300
-      ],
-      "settle": 2
-    },
-    {
-      "name": "rotate-land",
-      "shell": "settings put system accelerometer_rotation 0; settings put system user_rotation 1",
-      "settle": 3
-    },
-    {
-      "name": "rotate-dump",
-      "shell": "uiautomator dump /sdcard/t12.xml >/dev/null 2>&1; grep -o 'text=\"[^\"]*\"' /sdcard/t12.xml | sort -u | head -20"
-    },
-    {
-      "name": "rotate-back",
-      "shell": "settings put system user_rotation 0",
-      "settle": 3
-    },
-    {
-      "name": "gallery",
-      "shell": "find /sdcard/Pictures -maxdepth 3 -type f 2>&1 | head -20; echo '--media--'; content query --uri content://media/external/video/media --projection _display_name:relative_path 2>&1 | head -10"
-    },
-    {
-      "name": "library-launch",
-      "shell": "am force-stop com.nazzel.app; am start -n com.nazzel.app/.MainActivity",
-      "settle": 5
-    },
-    {
-      "name": "library-tap",
-      "tap": "المكتبة",
-      "settle": 3
-    },
-    {
-      "name": "library-dump",
-      "shell": "uiautomator dump /sdcard/t13.xml >/dev/null 2>&1; grep -o 'text=\"[^\"]*\"' /sdcard/t13.xml | sort -u | head -20"
-    },
-    {
-      "name": "vimeo-launch",
-      "shell": "am force-stop com.nazzel.app; am start -n com.nazzel.app/.MainActivity",
-      "settle": 5
-    },
-    {
-      "name": "vimeo-link",
-      "tap": "https://",
-      "settle": 1
-    },
-    {
-      "name": "vimeo-type",
-      "type": "https://vimeo.com/76979871",
-      "settle": 2
-    },
-    {
-      "name": "vimeo-kb",
-      "shell": "input keyevent 4",
-      "settle": 2
-    },
-    {
-      "name": "vimeo-probe",
-      "tap": "تحميل",
-      "settle": 6
-    },
-    {
-      "name": "vimeo-error-dump",
-      "shell": "uiautomator dump /sdcard/t14.xml >/dev/null 2>&1; grep -o 'text=\"[^\"]*\"' /sdcard/t14.xml | sort -u | head -40"
-    },
-    {
-      "name": "details-tap",
-      "tap": "التفاصيل",
-      "settle": 3
-    },
-    {
-      "name": "details-dump",
-      "shell": "uiautomator dump /sdcard/t15.xml >/dev/null 2>&1; grep -o 'text=\"[^\"]*\"' /sdcard/t15.xml | head -80"
-    },
-    {
-      "name": "details-shot",
-      "settle": 2
-    },
-    {
-      "name": "logcat",
-      "logcat": true
-    }
+    {"name": "launch", "shell": "am force-stop com.nazzel.app; am start -n com.nazzel.app/.MainActivity", "settle": 6},
+    {"name": "accept-legal", "tap": "موافق", "wait_after": ["الصق اللينك"], "timeout": 90},
+    {"name": "share-intent", "shell": "am force-stop com.nazzel.app; am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT https://www.youtube.com/watch?v=dQw4w9WgXcQ", "settle": 5},
+    {"name": "pick-nazzel", "tap_until": {"label": "نزّل", "dx": -60, "until": ["الصق اللينك"], "tries": 5, "settle": 3}},
+    {"name": "landed-dump", "shell": "uiautomator dump /sdcard/k1.xml >/dev/null 2>&1; grep -o 'text=\"[^\"]*\"' /sdcard/k1.xml | sort -u | head -30"},
+    {"name": "probe", "tap": "تحميل", "settle": 2},
+    {"name": "rows", "wait_for": ["360p"], "timeout": 90},
+    {"name": "pick-360", "tap": "360p", "settle": 5},
+    {"name": "progress-dump", "shell": "uiautomator dump /sdcard/k2.xml >/dev/null 2>&1; grep -o 'text=\"[^\"]*\"' /sdcard/k2.xml | sort -u | head -30"},
+    {"name": "pause-tap", "tap": "إيقاف مؤقت", "settle": 3},
+    {"name": "pause-dump", "shell": "uiautomator dump /sdcard/k3.xml >/dev/null 2>&1; grep -o 'text=\"[^\"]*\"' /sdcard/k3.xml | sort -u | head -30"},
+    {"name": "resume-tap", "tap": "استئناف", "settle": 3},
+    {"name": "resume-dump", "shell": "uiautomator dump /sdcard/k4.xml >/dev/null 2>&1; grep -o 'text=\"[^\"]*\"' /sdcard/k4.xml | sort -u | head -30"},
+    {"name": "wait-done", "settle": 25},
+    {"name": "done-dump", "shell": "uiautomator dump /sdcard/k5.xml >/dev/null 2>&1; grep -o 'text=\"[^\"]*\"' /sdcard/k5.xml | sort -u | head -30"},
+    {"name": "gallery-1", "shell": "find /sdcard/Pictures -maxdepth 3 -type f 2>&1 | head -20; echo '--media--'; content query --uri content://media/external/video/media --projection _display_name:relative_path 2>&1 | head -5"},
+
+    {"name": "yt-app", "shell": "am force-stop com.nazzel.app; am start -a android.intent.action.VIEW -d https://www.youtube.com/watch?v=dQw4w9WgXcQ", "settle": 14},
+    {"name": "yt-app-dump", "shell": "uiautomator dump /sdcard/k6.xml >/dev/null 2>&1; grep -o 'text=\"[^\"]*\"' /sdcard/k6.xml | sort -u | head -25"},
+    {"name": "yt-share-tap", "tap": "مشاركة", "settle": 5},
+    {"name": "yt-chooser-dump", "shell": "uiautomator dump /sdcard/k7.xml >/dev/null 2>&1; grep -o 'text=\"[^\"]*\"' /sdcard/k7.xml | sort -u | head -25"},
+    {"name": "yt-pick-nazzel", "tap_until": {"label": "نزّل", "dx": -60, "until": ["الصق اللينك"], "tries": 5, "settle": 3}},
+    {"name": "yt-landed-dump", "shell": "uiautomator dump /sdcard/k8.xml >/dev/null 2>&1; grep -o 'text=\"[^\"]*\"' /sdcard/k8.xml | sort -u | head -25"},
+
+    {"name": "reset-for-take", "shell": "am force-stop com.nazzel.app; am force-stop com.google.android.youtube; am start -a android.intent.action.VIEW -d https://www.youtube.com/watch?v=dQw4w9WgXcQ", "settle": 14},
+    {"name": "rec-start", "record_start": "nazzel-take-107", "seconds": 90, "record_size": "native", "settle": 2},
+    {"name": "take-share", "tap": "مشاركة", "settle": 4},
+    {"name": "take-pick", "tap_until": {"label": "نزّل", "dx": -60, "until": ["الصق اللينك"], "tries": 5, "settle": 3}},
+    {"name": "take-probe", "tap": "تحميل", "settle": 3},
+    {"name": "take-rows", "wait_for": ["360p"], "timeout": 45},
+    {"name": "take-quality", "tap": "360p", "settle": 5},
+    {"name": "take-shade", "swipe": [540, 8, 540, 1500, 300], "settle": 5},
+    {"name": "take-shade-close", "swipe": [540, 1500, 540, 100, 300], "settle": 3},
+    {"name": "rec-stop", "record_stop": true},
+    {"name": "after-dump", "shell": "uiautomator dump /sdcard/k9.xml >/dev/null 2>&1; grep -o 'text=\"[^\"]*\"' /sdcard/k9.xml | sort -u | head -30"},
+    {"name": "gallery-2", "shell": "find /sdcard/Pictures -maxdepth 3 -type f 2>&1 | head -20"},
+    {"name": "logcat", "logcat": true}
   ]
 }
