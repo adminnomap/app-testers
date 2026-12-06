@@ -1,0 +1,23 @@
+{
+  "name": "nazzel 1.0.2: home, quality sheet, download attempt, recordings",
+  "app_id": "com.nazzel.app",
+  "cold_start": true,
+  "steps": [
+    {"name": "rec-home-start", "record_start": "nazzel-1.0.2-home", "seconds": 90},
+    {"name": "accept-legal", "tap": "موافق", "wait_after": ["الصق اللينك"], "timeout": 90},
+    {"name": "home", "settle": 3},
+    {"name": "rec-home-stop", "record_stop": true},
+    {"name": "rec-paste-start", "record_start": "nazzel-1.0.2-paste-and-quality", "seconds": 180},
+    {"name": "focus-field", "tap": "https://", "settle": 1},
+    {"name": "type-link", "type": "https://youtu.be/dQw4w9WgXcQ", "settle": 2},
+    {"name": "tap-download", "tap": "تحميل", "wait_after": ["الجودة", "جودة", "مشكلة", "بيجهّز"], "timeout": 240},
+    {"name": "after-download-tap", "settle": 10, "memory": true},
+    {"name": "rec-paste-stop", "record_stop": true},
+    {"name": "rec-downloads-start", "record_start": "nazzel-1.0.2-downloads-and-settings", "seconds": 120},
+    {"name": "open-downloads", "tap": "التحميلات", "wait_after": ["التحميلات"], "timeout": 90},
+    {"name": "downloads", "settle": 3},
+    {"name": "open-settings", "tap": "الإعدادات", "wait_after": ["المحرك"], "timeout": 90},
+    {"name": "settings", "settle": 3},
+    {"name": "rec-downloads-stop", "record_stop": true}
+  ]
+}
