@@ -153,6 +153,9 @@ def main():
                 entry["tapped"] = hit["text"]
             else:
                 entry["tapped"] = None
+        if step.get("logcat"):
+            (OUT / f"logcat-{step['name']}.txt").write_text(adb("logcat", "-d"), encoding="utf-8")
+            entry["logcat"] = f"logcat-{step['name']}.txt"
         if step.get("wait_until_absent"):
             gone, ms = wait_absent(step["wait_until_absent"], step.get("timeout", 300))
             entry["absent"], entry["absent_after_ms"] = gone, ms
