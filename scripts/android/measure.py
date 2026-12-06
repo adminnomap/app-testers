@@ -72,6 +72,35 @@ def shot(name):
     (SHOTS / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
 
 
+REC = {"proc": None, "name": None}
+
+
+def record_start(name, seconds=180):
+    """Start a vertical, high-quality screen recording on the device."""
+    adb("shell", "rm", "-f", f"/data/local/tmp/{name}.mp4")
+    REC["name"] = name
+    REC["proc"] = subprocess.Popen(["adb", "shell", "screenrecord", "--time-limit", str(seconds),
+                                    "--bit-rate", "12000000", "--size", "1080x2400",
+                                    f"/data/local/tmp/{name}.mp4"])
+
+
+def record_stop():
+    """Stop it the way run_agent.sh does, then pull the file into results."""
+    name = REC["name"]
+    adb("shell", "pkill", "-INT", "screenrecord")
+    time.sleep(4)
+    if REC["proc"]:
+        try:
+            REC["proc"].wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            REC["proc"].kill()
+    (OUT / "video").mkdir(parents=True, exist_ok=True)
+    adb("pull", f"/data/local/tmp/{name}.mp4", str(OUT / "video" / f"{name}.mp4"))
+    adb("shell", "rm", "-f", f"/data/local/tmp/{name}.mp4")
+    REC["proc"], REC["name"] = None, None
+    return str(OUT / "video" / f"{name}.mp4")
+
+
 def meminfo():
     out = adb("shell", "dumpsys", "meminfo", APP)
     total = re.search(r"TOTAL PSS:\s*(\d+)", out) or re.search(r"\n\s*TOTAL\s+(\d+)", out)
@@ -114,6 +143,11 @@ def main():
                 entry["tapped"] = hit["text"]
             else:
                 entry["tapped"] = None
+        if step.get("record_start"):
+            record_start(step["record_start"], step.get("seconds", 180))
+            entry["recording"] = step["record_start"]
+        if step.get("record_stop"):
+            entry["video"] = record_stop()
         if step.get("shell"):
             entry["shell"] = step["shell"]
             entry["shell_output"] = adb("shell", *step["shell"].split(" ")).strip()[:2000]
