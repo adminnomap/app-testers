@@ -31,6 +31,16 @@ case "$APP_ID" in ""|*[!A-Za-z0-9._-]*) echo "::error::invalid app id from the A
 adb install -r -g app.apk || adb install -r app.apk
 adb shell settings put system font_scale "${FONT_SCALE:-1.0}"
 [ "${THEME:-light}" = dark ] && adb shell cmd uimode night yes
+
+# A persona whose id starts with "measure": no model and no map. Measure the installed app
+# from a scripted plan (scripts/android/measure_plan.json): cold start, each step with its
+# timing, and memory. Results land in results/$PERSONA/measure/, encrypted like the rest.
+case "$PERSONA" in
+  measure*)
+    OUT="results/$PERSONA/measure" MEASURE_PLAN="scripts/android/measure_plan.json" APK=app.apk \
+      python3 scripts/android/measure.py || echo "measure: the plan stopped early (see results/$PERSONA/measure)"
+    exit 0 ;;
+esac
 # High contrast text and color blindness filter. Animations are already off on every emulator (disable-animations in the workflow).
 # Color blindness simulation is applied directly to screenshots in scripts/android/screen.py, since SurfaceFlinger's
 # display daltonizer does not affect `adb exec-out screencap`.

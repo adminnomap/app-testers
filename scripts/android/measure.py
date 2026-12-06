@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""Measure an app on the emulator with no model: cold start, each step of a
+scripted plan, and memory. The plan is data (MEASURE_PLAN, a JSON file), so the
+labels of a given app are not baked into this code. Every step records how long
+it took, what it found on screen, and a screenshot.
+
+Numbers from an emulator are not a phone's numbers: the CPU is the runner's,
+the GPU is swiftshader, there is no real network delay, and the app runs on
+x86_64. Say so wherever the numbers are shown.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+APP = os.environ["APP_ID"]
+PLAN = json.loads(Path(os.environ.get("MEASURE_PLAN", "scripts/android/measure_plan.json")).read_text(encoding="utf-8"))
+OUT = Path(os.environ.get("OUT", "results/measure"))
+SHOTS = OUT / "screens"
+SHOTS.mkdir(parents=True, exist_ok=True)
+
+NODE = re.compile(r'<node [^>]*?(?:text="([^"]*)"|content-desc="([^"]*)")[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"')
+
+
+def adb(*args, binary=False):
+    r = subprocess.run(["adb", *args], capture_output=True)
+    if r.returncode != 0 and not binary:
+        print("adb failed:", args, r.stderr.decode()[:200], file=sys.stderr)
+    return r.stdout if binary else r.stdout.decode("utf-8", "replace")
+
+
+def screen_text():
+    """Every text and content-desc on screen, with the centre of its box."""
+    adb("shell", "uiautomator", "dump", "/sdcard/w.xml")
+    xml = adb("exec-out", "cat", "/sdcard/w.xml")
+    found = []
+    for m in re.finditer(r"<node\b[^>]*>", xml):
+        tag = m.group(0)
+        text = re.search(r'\btext="([^"]*)"', tag)
+        desc = re.search(r'content-desc="([^"]*)"', tag)
+        box = re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', tag)
+        label = (text.group(1) if text else "") or (desc.group(1) if desc else "")
+        if label and box:
+            x1, y1, x2, y2 = (int(v) for v in box.groups())
+            found.append({"text": label, "x": (x1 + x2) // 2, "y": (y1 + y2) // 2})
+    return found
+
+
+def find(labels, wanted):
+    for w in wanted:
+        for n in labels:
+            if w == n["text"] or (len(w) > 2 and w in n["text"]):
+                return n
+    return None
+
+
+def wait_for(wanted, timeout=120, poll=0.4):
+    """Wait until one of the labels is on screen. Returns (label, ms) or (None, ms)."""
+    start = time.time()
+    while time.time() - start < timeout:
+        hit = find(screen_text(), wanted)
+        if hit:
+            return hit["text"], int((time.time() - start) * 1000)
+        time.sleep(poll)
+    return None, int((time.time() - start) * 1000)
+
+
+def shot(name):
+    (SHOTS / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
+
+
+def meminfo():
+    out = adb("shell", "dumpsys", "meminfo", APP)
+    total = re.search(r"TOTAL PSS:\s*(\d+)", out) or re.search(r"\n\s*TOTAL\s+(\d+)", out)
+    return int(total.group(1)) if total else None
+
+
+def launch_component():
+    out = adb("shell", "cmd", "package", "resolve-activity", "--brief", APP)
+    for line in reversed(out.strip().splitlines()):
+        if "/" in line:
+            return line.strip()
+    return None
+
+
+def main():
+    report = {"app_id": APP, "plan": PLAN.get("name", ""), "steps": [], "memory": {}, "notes": []}
+    adb("install", "-r", "-g", os.environ.get("APK", "app.apk"))
+
+    comp = launch_component()
+    report["launcher_component"] = comp
+    if PLAN.get("cold_start", True) and comp:
+        adb("shell", "am", "force-stop", APP)
+        time.sleep(2)
+        out = adb("shell", "am", "start", "-W", "-n", comp)
+        m = re.search(r"TotalTime:\s*(\d+)", out)
+        report["cold_start_ms"] = int(m.group(1)) if m else None
+        shot("01-cold-start")
+        report["memory"]["after_start_kb"] = meminfo()
+
+    for i, step in enumerate(PLAN.get("steps", []), start=2):
+        entry = {"name": step.get("name", f"step-{i}"), "action": step}
+        start = time.time()
+        if step.get("wait_for"):
+            label, ms = wait_for(step["wait_for"], step.get("timeout", 120))
+            entry["found"], entry["wait_ms"] = label, ms
+        if step.get("tap"):
+            hit = find(screen_text(), [step["tap"]])
+            if hit:
+                adb("shell", "input", "tap", str(hit["x"]), str(hit["y"]))
+                entry["tapped"] = hit["text"]
+            else:
+                entry["tapped"] = None
+        if step.get("swipe"):
+            adb("shell", "input", "swipe", *[str(v) for v in step["swipe"]])
+            time.sleep(1)
+        if step.get("wait_after"):
+            label, ms = wait_for(step["wait_after"], step.get("timeout", 120))
+            entry["after"], entry["after_ms"] = label, ms
+        if step.get("settle"):
+            time.sleep(step["settle"])
+        entry["screen"] = [n["text"] for n in screen_text()][:40]
+        entry["meminfo_kb"] = meminfo() if step.get("memory") else None
+        entry["total_ms"] = int((time.time() - start) * 1000)
+        shot(f"{i:02d}-{entry['name']}")
+        report["steps"].append(entry)
+        (OUT / "results.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    report["memory"]["at_end_kb"] = meminfo()
+    (OUT / "results.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(report, ensure_ascii=False)[:2000])
+
+
+if __name__ == "__main__":
+    main()
