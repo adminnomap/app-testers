@@ -68,6 +68,16 @@ def wait_for(wanted, timeout=120, poll=0.4):
     return None, int((time.time() - start) * 1000)
 
 
+def wait_absent(wanted, timeout=300, poll=1.0):
+    """Wait until a label leaves the screen (an install finished, a state changed)."""
+    start = time.time()
+    while time.time() - start < timeout:
+        if not find(screen_text(), [wanted]):
+            return True, int((time.time() - start) * 1000)
+        time.sleep(poll)
+    return False, int((time.time() - start) * 1000)
+
+
 def shot(name):
     (SHOTS / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p", binary=True))
 
@@ -143,6 +153,9 @@ def main():
                 entry["tapped"] = hit["text"]
             else:
                 entry["tapped"] = None
+        if step.get("wait_until_absent"):
+            gone, ms = wait_absent(step["wait_until_absent"], step.get("timeout", 300))
+            entry["absent"], entry["absent_after_ms"] = gone, ms
         if step.get("record_start"):
             record_start(step["record_start"], step.get("seconds", 180))
             entry["recording"] = step["record_start"]
