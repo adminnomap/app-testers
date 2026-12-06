@@ -168,6 +168,19 @@ def main():
             if step.get("then_wait_absent"):
                 gone, _ = wait_absent(step["then_wait_absent"], step.get("timeout", 300))
                 entry["then_absent"], entry["then_absent_ms"] = gone, int((time.time() - tapped_at) * 1000)
+        if step.get("tap_dx"):
+            hit = find(screen_text(), [step["tap_dx"]["label"]])
+            if hit:
+                x = hit["x"] + int(step["tap_dx"].get("dx", 0))
+                y = hit["y"] + int(step["tap_dx"].get("dy", 0))
+                adb("shell", "input", "tap", str(x), str(y))
+                entry["tapped_xy"] = [x, y]
+            else:
+                entry["tapped_xy"] = None
+        if step.get("tap_xy"):
+            x, y = step["tap_xy"]
+            adb("shell", "input", "tap", str(x), str(y))
+            entry["tapped_xy"] = [x, y]
         if step.get("logcat"):
             (OUT / f"logcat-{step['name']}.txt").write_text(adb("logcat", "-d"), encoding="utf-8")
             entry["logcat"] = f"logcat-{step['name']}.txt"
