@@ -90,8 +90,9 @@ def record_start(name, seconds=180, size="1080x2400"):
     adb("shell", "rm", "-f", f"/data/local/tmp/{name}.mp4")
     REC["name"] = name
     log = open(OUT / "screenrecord.log", "a", encoding="utf-8")
+    size_args = [] if not size or size == "native" else ["--size", size]
     REC["proc"] = subprocess.Popen(["adb", "shell", "screenrecord", "--time-limit", str(seconds),
-                                    "--bit-rate", "12000000", "--size", size,
+                                    "--bit-rate", "12000000", *size_args,
                                     f"/data/local/tmp/{name}.mp4"],
                                    stdin=subprocess.DEVNULL, stdout=log, stderr=log)
     time.sleep(4)
@@ -204,7 +205,7 @@ def main():
             gone, ms = wait_absent(step["wait_until_absent"], step.get("timeout", 300))
             entry["absent"], entry["absent_after_ms"] = gone, ms
         if step.get("record_start"):
-            record_start(step["record_start"], step.get("seconds", 180))
+            record_start(step["record_start"], step.get("seconds", 180), step.get("record_size", "1080x2400"))
             entry["recording"] = step["record_start"]
         if step.get("record_stop"):
             entry["video"] = record_stop()
