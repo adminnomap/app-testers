@@ -37,7 +37,9 @@ adb shell settings put system font_scale "${FONT_SCALE:-1.0}"
 # timing, and memory. Results land in results/$PERSONA/measure/, encrypted like the rest.
 case "$PERSONA" in
   measure*)
-    OUT="results/$PERSONA/measure" MEASURE_PLAN="scripts/android/measure_plan.json" APK=app.apk \
+    PLAN="scripts/android/measure_$APP_ID.json"
+    [ -f "$PLAN" ] || PLAN="scripts/android/measure_plan.json"
+    OUT="results/$PERSONA/measure" MEASURE_PLAN="$PLAN" APK=app.apk \
       python3 scripts/android/measure.py || echo "measure: the plan stopped early (see results/$PERSONA/measure)"
     exit 0 ;;
 esac
