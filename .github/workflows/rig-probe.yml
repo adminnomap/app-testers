@@ -1,0 +1,85 @@
+name: Rig probe (emulator frame rate)
+
+# Measures how fast this runner's emulator can record motion, across emulator
+# configurations. Free capacity only: standard GitHub-hosted runners.
+on:
+  workflow_dispatch:
+    inputs:
+      configs:
+        description: 'Comma list of config ids from the matrix below'
+        default: 'baseline,fast,hostgpu'
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: probe ${{ matrix.id }}
+    runs-on: ubuntu-latest
+    continue-on-error: ${{ matrix.id == 'hostgpu' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: baseline
+            gpu: swiftshader_indirect
+            cores: 2
+            ram: 4096M
+            profile: pixel_6
+            api: 33
+          - id: fast
+            gpu: swiftshader_indirect
+            cores: 4
+            ram: 8192M
+            profile: pixel_6
+            api: 33
+          - id: hostgpu
+            gpu: host
+            cores: 4
+            ram: 8192M
+            profile: pixel_6
+            api: 33
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+
+      - name: Runner facts
+        run: |
+          echo "nproc=$(nproc)"; free -m | head -2
+          if [ -e /dev/kvm ]; then echo "KVM=present"; else echo "KVM=ABSENT"; fi
+          echo "### ${{ matrix.id }}: nproc=$(nproc), kvm=$([ -e /dev/kvm ] && echo yes || echo no), gpu=${{ matrix.gpu }}, cores='${{ matrix.cores }}', ram=${{ matrix.ram }}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+
+      - name: ffmpeg for ffprobe
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Emulator + probe
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          ram-size: ${{ matrix.ram }}
+          cores: ${{ matrix.cores }}
+          disable-animations: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -accel on -no-snapshot -no-snapshot-load -no-snapshot-save -noaudio -no-boot-anim -camera-back none -camera-front none -dns-server 127.0.0.1
+          script: |
+            bash scripts/android/rig_probe.sh 2>&1 | tee probe.log
+            grep -E 'fps=|KVM=|guest_cpus' probe.log >> "$GITHUB_STEP_SUMMARY" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: probe-${{ matrix.id }}
+          path: |
+            clips/*.mp4
+            probe.log
+          if-no-files-found: ignore
+          retention-days: 14
