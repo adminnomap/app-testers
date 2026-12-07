@@ -1,5 +1,5 @@
 {
-  "name": "nazzel 1.0.31 run2: watchdog mid-download on a throttled network, cancel stops the download, save failure on the real folders",
+  "name": "nazzel 1.0.31 run3: same as run2 plus the legal screen accepted (run2 never got past it)",
   "app_id": "com.nazzel.app",
   "cold_start": false,
   "steps": [
@@ -25,6 +25,11 @@
       "name": "c-relaunch",
       "shell": "am force-stop com.nazzel.app; am start -n com.nazzel.app/.MainActivity",
       "settle": 8
+    },
+    {
+      "name": "c-accept",
+      "tap": "موافق",
+      "settle": 3
     },
     {
       "name": "c-link",
@@ -100,6 +105,11 @@
       "name": "d-relaunch",
       "shell": "am force-stop com.nazzel.app; am start -n com.nazzel.app/.MainActivity",
       "settle": 8
+    },
+    {
+      "name": "d-accept",
+      "tap": "موافق",
+      "settle": 3
     },
     {
       "name": "d-link",
@@ -181,6 +191,11 @@
       "name": "e-relaunch",
       "shell": "am force-stop com.nazzel.app; am start -n com.nazzel.app/.MainActivity",
       "settle": 8
+    },
+    {
+      "name": "e-accept",
+      "tap": "موافق",
+      "settle": 3
     },
     {
       "name": "e-link",
