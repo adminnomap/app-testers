@@ -1,5 +1,5 @@
 {
-  "name": "nazzel 1.0.31-test2 run9: capture the save-failure notification text and the details screen behind the generic failure",
+  "name": "nazzel 1.0.31-test3 (1034) run10: real network cut, dropped-packet stall, and a quick regression",
   "app_id": "com.nazzel.app",
   "cold_start": false,
   "steps": [
@@ -17,136 +17,232 @@
       "shell": "rm -rf /sdcard/Android/data/com.nazzel.app/files/Nazzel; rm -rf '/sdcard/Movies/نزّل' '/sdcard/Music/نزّل'; mkdir -p '/sdcard/Movies/نزّل'; echo cleaned"
     },
     {
-      "name": "n-block",
-      "shell": "rm -rf '/sdcard/Movies/نزّل'; touch '/sdcard/Movies/نزّل'; echo blocked"
-    },
-    {
-      "name": "n-relaunch",
+      "name": "r-relaunch",
       "shell": "am force-stop com.nazzel.app; am start -n com.nazzel.app/.MainActivity",
       "settle": 8
     },
     {
-      "name": "n-accept",
+      "name": "r-accept",
       "tap": "موافق",
       "settle": 3
     },
     {
-      "name": "n-link",
+      "name": "r-link",
       "tap": "https://",
       "settle": 1
     },
     {
-      "name": "n-type",
+      "name": "r-type",
       "type": "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_10MB.mp4",
       "settle": 2
     },
     {
-      "name": "n-kb",
+      "name": "r-kb",
       "shell": "input keyevent 4",
       "settle": 2
     },
     {
-      "name": "n-probe",
+      "name": "r-probe",
       "tap": "تحميل",
       "settle": 1
     },
     {
-      "name": "n-notif1",
-      "shell": "echo \"--notification--\"; dumpsys notification --noredact 2>/dev/null | grep -A40 \"pkg=com.nazzel.app\" | grep -E \"android.title|android.text|tickerText|channel=|postTime\" | head -12"
+      "name": "r-wait",
+      "shell": "sleep 12; uiautomator dump /sdcard/r0.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/r0.xml | sort -u | head -22"
     },
     {
-      "name": "n-notif2",
-      "shell": "sleep 2; echo \"--notification--\"; dumpsys notification --noredact 2>/dev/null | grep -A40 \"pkg=com.nazzel.app\" | grep -E \"android.title|android.text|tickerText|channel=|postTime\" | head -12"
+      "name": "r-files",
+      "shell": "echo '--stage--'; du -sk /sdcard/Android/data/com.nazzel.app/files/Nazzel 2>/dev/null; echo '--gallery--'; content query --uri content://media/external/video/media --projection _display_name:relative_path:_size 2>&1 | tail -3"
     },
     {
-      "name": "n-notif3",
-      "shell": "sleep 3; echo \"--notification--\"; dumpsys notification --noredact 2>/dev/null | grep -A40 \"pkg=com.nazzel.app\" | grep -E \"android.title|android.text|tickerText|channel=|postTime\" | head -12"
-    },
-    {
-      "name": "n-notif4",
-      "shell": "sleep 4; echo \"--notification--\"; dumpsys notification --noredact 2>/dev/null | grep -A40 \"pkg=com.nazzel.app\" | grep -E \"android.title|android.text|tickerText|channel=|postTime\" | head -12"
-    },
-    {
-      "name": "n-screen",
-      "shell": "uiautomator dump /sdcard/n1.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/n1.xml | sort -u | head -22"
-    },
-    {
-      "name": "n-ms",
-      "shell": "echo \"--stale row--\"; content query --uri content://media/external/file --projection _id:_display_name:relative_path --where \"_display_name='نزّل'\" 2>&1 | head -3"
-    },
-    {
-      "name": "n-fix",
-      "shell": "rm -f \"/sdcard/Movies/نزّل\"; mkdir -p \"/sdcard/Movies/نزّل\"; content delete --uri content://media/external/file --where \"_display_name='نزّل'\" 2>&1 | head -2; echo fixed"
-    },
-    {
-      "name": "d-throttle",
+      "name": "r-throttle",
       "shell": "iptables -I OUTPUT 1 -p tcp --dport 443 -m limit --limit 60/sec --limit-burst 60 -j ACCEPT; iptables -I OUTPUT 2 -p tcp --dport 443 -j DROP; echo throttled"
     },
     {
-      "name": "d-relaunch",
+      "name": "r-relaunch2",
       "shell": "am force-stop com.nazzel.app; am start -n com.nazzel.app/.MainActivity",
       "settle": 8
     },
     {
-      "name": "d-accept",
+      "name": "r-accept2",
       "tap": "موافق",
       "settle": 3
     },
     {
-      "name": "d-link",
+      "name": "r-link2",
       "tap": "https://",
       "settle": 1
     },
     {
-      "name": "d-type",
+      "name": "r-type2",
       "type": "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_30MB.mp4",
       "settle": 2
     },
     {
-      "name": "d-kb",
+      "name": "r-kb2",
       "shell": "input keyevent 4",
       "settle": 2
     },
     {
-      "name": "d-probe",
+      "name": "r-probe2",
       "tap": "تحميل",
       "settle": 1
     },
     {
-      "name": "d-p45",
-      "shell": "sleep 42; uiautomator dump /sdcard/d0.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/d0.xml | sort -u | head -22"
+      "name": "r-p20",
+      "shell": "sleep 17; uiautomator dump /sdcard/r1.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/r1.xml | sort -u | head -22; echo '--stage--'; du -sk /sdcard/Android/data/com.nazzel.app/files/Nazzel 2>/dev/null"
     },
     {
-      "name": "d-netdown",
-      "shell": "svc wifi disable; svc data disable; settings put global airplane_mode_on 1; am broadcast -a android.intent.action.AIRPLANE_MODE --ez state true >/dev/null 2>&1; echo netdown"
+      "name": "r-cancel",
+      "tap": "إلغاء",
+      "settle": 2
     },
     {
-      "name": "d-wait",
-      "shell": "sleep 70; uiautomator dump /sdcard/d1.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/d1.xml | sort -u | head -24"
+      "name": "r-tapbtn",
+      "shell": "uiautomator dump /sdcard/rb.xml >/dev/null 2>&1; L=$(tr \">\" \"\\n\" < /sdcard/rb.xml | grep -F \"text=\\\"إلغاء التحميل\\\"\" | grep -v \"؟\" | head -1); B=$(printf \"%s\" \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); echo \"B=$B\"; if [ -n \"$B\" ]; then N=$(printf \"%s\" \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; echo \"tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 ))\"; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); else echo no-button; fi"
     },
     {
-      "name": "d-details",
-      "tap": "التفاصيل",
+      "name": "r-after",
+      "shell": "sleep 2; uiautomator dump /sdcard/r2.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/r2.xml | sort -u | head -22"
+    },
+    {
+      "name": "r-stage",
+      "shell": "echo '--stage--'; du -sk /sdcard/Android/data/com.nazzel.app/files/Nazzel 2>/dev/null; echo '--gallery--'; content query --uri content://media/external/video/media --projection _display_name:relative_path:_size 2>&1 | tail -3"
+    },
+    {
+      "name": "r-restore",
+      "shell": "iptables -F OUTPUT; iptables -P OUTPUT ACCEPT; echo restored"
+    },
+    {
+      "name": "b-throttle",
+      "shell": "iptables -I OUTPUT 1 -p tcp --dport 443 -m limit --limit 60/sec --limit-burst 60 -j ACCEPT; iptables -I OUTPUT 2 -p tcp --dport 443 -j DROP; echo throttled"
+    },
+    {
+      "name": "b-relaunch",
+      "shell": "am force-stop com.nazzel.app; am start -n com.nazzel.app/.MainActivity",
+      "settle": 8
+    },
+    {
+      "name": "b-accept",
+      "tap": "موافق",
       "settle": 3
     },
     {
-      "name": "d-details-dump",
-      "shell": "uiautomator dump /sdcard/d2.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/d2.xml | sort -u | head -30"
+      "name": "b-link",
+      "tap": "https://",
+      "settle": 1
     },
     {
-      "name": "d-details-scroll",
-      "shell": "input swipe 540 1800 540 900 300; sleep 1; uiautomator dump /sdcard/d3.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/d3.xml | sort -u | head -30"
+      "name": "b-type",
+      "type": "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_30MB.mp4",
+      "settle": 2
     },
     {
-      "name": "d-log",
-      "shell": "logcat -d -t 800 | grep -iE 'nazzel' | grep -viE 'avc:|AccessibilityNode' | tail -12"
+      "name": "b-kb",
+      "shell": "input keyevent 4",
+      "settle": 2
     },
     {
-      "name": "d-netup",
+      "name": "b-probe",
+      "tap": "تحميل",
+      "settle": 1
+    },
+    {
+      "name": "b-p45",
+      "shell": "sleep 42; uiautomator dump /sdcard/b0.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/b0.xml | sort -u | head -22"
+    },
+    {
+      "name": "b-drop",
+      "shell": "iptables -I OUTPUT 1 -p tcp --dport 443 -j DROP; iptables -I OUTPUT 1 -p tcp --dport 80 -j DROP; echo dropped"
+    },
+    {
+      "name": "b-t20",
+      "shell": "sleep 20; uiautomator dump /sdcard/b1.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/b1.xml | sort -u | head -24"
+    },
+    {
+      "name": "b-t80",
+      "shell": "sleep 60; uiautomator dump /sdcard/b2.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/b2.xml | sort -u | head -24"
+    },
+    {
+      "name": "b-t140",
+      "shell": "sleep 60; uiautomator dump /sdcard/b3.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/b3.xml | sort -u | head -24"
+    },
+    {
+      "name": "b-msg",
+      "shell": "echo '--stop-msg--'; grep -ohE '[^\"]*(فوقفناه|لمدة|اتقطع|رجّع النت|بيانات|مشكلة)[^\"]*' /sdcard/b*.xml 2>/dev/null | sort -u | head -10"
+    },
+    {
+      "name": "b-restore",
+      "shell": "iptables -F OUTPUT; iptables -P OUTPUT ACCEPT; echo restored"
+    },
+    {
+      "name": "a-throttle",
+      "shell": "iptables -I OUTPUT 1 -p tcp --dport 443 -m limit --limit 60/sec --limit-burst 60 -j ACCEPT; iptables -I OUTPUT 2 -p tcp --dport 443 -j DROP; echo throttled"
+    },
+    {
+      "name": "a-relaunch",
+      "shell": "am force-stop com.nazzel.app; am start -n com.nazzel.app/.MainActivity",
+      "settle": 8
+    },
+    {
+      "name": "a-accept",
+      "tap": "موافق",
+      "settle": 3
+    },
+    {
+      "name": "a-link",
+      "tap": "https://",
+      "settle": 1
+    },
+    {
+      "name": "a-type",
+      "type": "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_30MB.mp4",
+      "settle": 2
+    },
+    {
+      "name": "a-kb",
+      "shell": "input keyevent 4",
+      "settle": 2
+    },
+    {
+      "name": "a-probe",
+      "tap": "تحميل",
+      "settle": 1
+    },
+    {
+      "name": "a-p45",
+      "shell": "sleep 42; uiautomator dump /sdcard/a0.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/a0.xml | sort -u | head -22"
+    },
+    {
+      "name": "a-netdown",
+      "shell": "svc wifi disable; svc data disable; settings put global airplane_mode_on 1; am broadcast -a android.intent.action.AIRPLANE_MODE --ez state true >/dev/null 2>&1; echo netdown; ping -c 1 -W 3 8.8.8.8 >/dev/null 2>&1; echo ping=$?"
+    },
+    {
+      "name": "a-t15",
+      "shell": "sleep 15; uiautomator dump /sdcard/a1.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/a1.xml | sort -u | head -24"
+    },
+    {
+      "name": "a-t45",
+      "shell": "sleep 30; uiautomator dump /sdcard/a2.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/a2.xml | sort -u | head -24"
+    },
+    {
+      "name": "a-t100",
+      "shell": "sleep 55; uiautomator dump /sdcard/a3.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/a3.xml | sort -u | head -24"
+    },
+    {
+      "name": "a-t160",
+      "shell": "sleep 60; uiautomator dump /sdcard/a4.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/a4.xml | sort -u | head -24"
+    },
+    {
+      "name": "a-msg",
+      "shell": "echo '--stop-msg--'; grep -ohE '[^\"]*(فوقفناه|لمدة|اتقطع|رجّع النت|بيانات|مشكلة|ثانية)[^\"]*' /sdcard/a*.xml 2>/dev/null | sort -u | head -10"
+    },
+    {
+      "name": "a-netup",
       "shell": "settings put global airplane_mode_on 0; am broadcast -a android.intent.action.AIRPLANE_MODE --ez state false >/dev/null 2>&1; svc wifi enable; svc data enable; echo netup"
     },
     {
-      "name": "d-restore",
+      "name": "a-restore",
       "shell": "iptables -F OUTPUT; iptables -P OUTPUT ACCEPT; echo restored"
     },
     {
