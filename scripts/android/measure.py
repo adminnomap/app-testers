@@ -198,6 +198,9 @@ def main():
                     entry.setdefault("tap_until_xy", []).append([x, y])
                 time.sleep(float(spec.get("settle", 2)))
             entry["tap_until_ok"] = ok
+        if step.get("adb_raw"):
+            entry["adb_raw"] = step["adb_raw"]
+            entry["adb_out"] = adb(*step["adb_raw"].split()).strip()[:600]
         if step.get("logcat"):
             (OUT / f"logcat-{step['name']}.txt").write_text(adb("logcat", "-d"), encoding="utf-8")
             entry["logcat"] = f"logcat-{step['name']}.txt"
