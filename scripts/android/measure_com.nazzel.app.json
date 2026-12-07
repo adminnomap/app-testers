@@ -1,5 +1,5 @@
 {
- "name": "run17 test9 functions - parallel pause notif path",
+ "name": "run16 test8-test engine update",
  "app_id": "com.nazzel.app",
  "cold_start": true,
  "steps": [
@@ -14,7 +14,7 @@
   },
   {
    "name": "0-clean",
-   "shell": "rm -rf /data/user/0/com.nazzel.app/files/Nazzel_private /sdcard/Android/data/com.nazzel.app/files/Nazzel; rm -rf '/sdcard/Movies/نزّل'; mkdir -p '/sdcard/Movies/نزّل'; content delete --uri content://media/external/file --where \"_display_name='نزّل'\" 2>&1 | head -2; logcat -c; echo cleaned"
+   "shell": "rm -rf /data/user/0/com.nazzel.app/files/Nazzel_private; rm -rf '/sdcard/Movies/نزّل'; mkdir -p '/sdcard/Movies/نزّل'; logcat -c; echo cleaned"
   },
   {
    "name": "a-accept",
@@ -22,148 +22,107 @@
    "settle": 3
   },
   {
-   "name": "b-throttle",
-   "shell": "iptables -I OUTPUT 1 -p tcp --dport 443 -m limit --limit 60/sec --limit-burst 60 -j ACCEPT; iptables -I OUTPUT 2 -p tcp --dport 443 -j DROP; iptables -I OUTPUT 1 -p tcp --dport 80 -m limit --limit 60/sec --limit-burst 60 -j ACCEPT; iptables -I OUTPUT 2 -p tcp --dport 80 -j DROP; echo throttled"
+   "name": "s-set",
+   "tap": "الإعدادات",
+   "settle": 3
   },
   {
-   "name": "b-start1",
-   "shell": "uiautomator dump /sdcard/f.xml >/dev/null 2>&1; X=$(cat /sdcard/f.xml); tapby() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"text=\\\"$1\\\"\" | head -1); [ -n \"$L\" ] || L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"content-desc=\\\"$1\\\"\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; tapcls() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -E \"EditText\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; if ! tapcls; then tapby \"الرئيسية\"; sleep 3; uiautomator dump /sdcard/f.xml >/dev/null 2>&1; X=$(cat /sdcard/f.xml); fi; if ! tapcls; then echo NO-FIELD; else input keyevent 123; for i in $(seq 1 45); do input keyevent 67; done; input text 'https://media.w3.org/2010/07/bunny/04-Death_Becomes_Fur.mp4'; input keyevent 4; sleep 1; uiautomator dump /sdcard/g.xml >/dev/null 2>&1; X=$(cat /sdcard/g.xml); if tapby \"تحميل\"; then echo STARTED; else echo NO-BUTTON; fi; fi",
-   "settle": 2
+   "name": "s-engine",
+   "shell": "uiautomator dump /sdcard/f.xml >/dev/null 2>&1; X=$(cat /sdcard/f.xml); tapby() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"text=\\\"$1\\\"\" | head -1); [ -n \"$L\" ] || L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"content-desc=\\\"$1\\\"\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; uiautomator dump /sdcard/s1.xml >/dev/null 2>&1; X=$(cat /sdcard/s1.xml); if tapby \"المحرك\"; then echo ENGINE-TAP; else echo NO-ENGINE-ROW; fi; sleep 3; uiautomator dump /sdcard/s2.xml >/dev/null 2>&1; cat /sdcard/s2.xml | tr \">\" \"\\n\" | grep -oE '(text|content-desc)=\"[^\"]*\"' | grep -vE '=\"\"' | head -34"
   },
   {
-   "name": "b-start2",
-   "shell": "uiautomator dump /sdcard/f.xml >/dev/null 2>&1; X=$(cat /sdcard/f.xml); tapby() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"text=\\\"$1\\\"\" | head -1); [ -n \"$L\" ] || L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"content-desc=\\\"$1\\\"\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; tapcls() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -E \"EditText\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; if ! tapcls; then tapby \"الرئيسية\"; sleep 3; uiautomator dump /sdcard/f.xml >/dev/null 2>&1; X=$(cat /sdcard/f.xml); fi; if ! tapcls; then echo NO-FIELD; else input keyevent 123; for i in $(seq 1 45); do input keyevent 67; done; input text 'https://media.w3.org/2010/05/video/movie_300.mp4'; input keyevent 4; sleep 1; uiautomator dump /sdcard/g.xml >/dev/null 2>&1; X=$(cat /sdcard/g.xml); if tapby \"تحميل\"; then echo STARTED; else echo NO-BUTTON; fi; fi",
-   "settle": 2
+   "name": "s-line",
+   "shell": "uiautomator dump /sdcard/v.xml >/dev/null 2>&1; echo '--version-lines--'; cat /sdcard/v.xml | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]*(عندك|متاح|المحرك|آخر تحديث|yt-dlp)[^\"]*\"' | head -8"
   },
   {
-   "name": "b-start3",
-   "shell": "uiautomator dump /sdcard/f.xml >/dev/null 2>&1; X=$(cat /sdcard/f.xml); tapby() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"text=\\\"$1\\\"\" | head -1); [ -n \"$L\" ] || L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"content-desc=\\\"$1\\\"\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; tapcls() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -E \"EditText\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; if ! tapcls; then tapby \"الرئيسية\"; sleep 3; uiautomator dump /sdcard/f.xml >/dev/null 2>&1; X=$(cat /sdcard/f.xml); fi; if ! tapcls; then echo NO-FIELD; else input keyevent 123; for i in $(seq 1 45); do input keyevent 67; done; input text 'https://media.w3.org/2010/05/sintel/trailer.mp4'; input keyevent 4; sleep 1; uiautomator dump /sdcard/g.xml >/dev/null 2>&1; X=$(cat /sdcard/g.xml); if tapby \"تحميل\"; then echo STARTED; else echo NO-BUTTON; fi; fi",
-   "settle": 2
+   "name": "u1-opt",
+   "shell": "uiautomator dump /sdcard/f.xml >/dev/null 2>&1; X=$(cat /sdcard/f.xml); tapby() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"text=\\\"$1\\\"\" | head -1); [ -n \"$L\" ] || L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"content-desc=\\\"$1\\\"\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; uiautomator dump /sdcard/t.xml >/dev/null 2>&1; X=$(cat /sdcard/t.xml); hit=0; for t in \"سليم (أعلى)\" \"سليم\"; do if tapby \"$t\"; then echo \"TAPPED:$t\"; hit=1; break; fi; done; if [ \"$hit\" = 0 ]; then echo NOT-FOUND; fi; sleep 2; uiautomator dump /sdcard/t2.xml >/dev/null 2>&1; cat /sdcard/t2.xml | tr \">\" \"\\n\" | grep -oE '(text|content-desc)=\"[^\"]*\"' | grep -vE '=\"\"' | head -26"
   },
   {
-   "name": "b-start4",
-   "shell": "uiautomator dump /sdcard/f.xml >/dev/null 2>&1; X=$(cat /sdcard/f.xml); tapby() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"text=\\\"$1\\\"\" | head -1); [ -n \"$L\" ] || L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"content-desc=\\\"$1\\\"\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; tapcls() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -E \"EditText\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; if ! tapcls; then tapby \"الرئيسية\"; sleep 3; uiautomator dump /sdcard/f.xml >/dev/null 2>&1; X=$(cat /sdcard/f.xml); fi; if ! tapcls; then echo NO-FIELD; else input keyevent 123; for i in $(seq 1 45); do input keyevent 67; done; input text 'https://samplelib.com/mp4/sample-5s.mp4'; input keyevent 4; sleep 1; uiautomator dump /sdcard/g.xml >/dev/null 2>&1; X=$(cat /sdcard/g.xml); if tapby \"تحميل\"; then echo STARTED; else echo NO-BUTTON; fi; fi",
-   "settle": 2
+   "name": "u1-go",
+   "shell": "uiautomator dump /sdcard/f.xml >/dev/null 2>&1; X=$(cat /sdcard/f.xml); tapby() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"text=\\\"$1\\\"\" | head -1); [ -n \"$L\" ] || L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"content-desc=\\\"$1\\\"\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; uiautomator dump /sdcard/g1.xml >/dev/null 2>&1; X=$(cat /sdcard/g1.xml); if tapby \"تحديث المحرك\"; then echo UPDATE-TAP; else echo NO-UPDATE-BUTTON; fi; sleep 4; cat /sdcard/g2.xml | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]*\"' | grep -vE 'text=\"\"' | head -20"
   },
   {
-   "name": "b-dl",
+   "name": "u1-wait",
+   "shell": "for i in $(seq 1 40); do uiautomator dump /sdcard/u1.xml >/dev/null 2>&1; if cat /sdcard/u1.xml | grep -q 'عندك 2027.01.01'; then echo \"hit after $((i*5))s\"; break; fi; sleep 5; done; echo '--screen--'; cat /sdcard/u1.xml | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]*\"' | grep -vE 'text=\"\"' | head -26; uiautomator dump /sdcard/v.xml >/dev/null 2>&1; echo '--version-lines--'; cat /sdcard/v.xml | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]*(عندك|متاح|المحرك|آخر تحديث|yt-dlp)[^\"]*\"' | head -8"
+  },
+  {
+   "name": "u1-log",
+   "shell": "logcat -d -s Nazzel | tail -40"
+  },
+  {
+   "name": "u1-rows",
+   "shell": "uiautomator dump /sdcard/u1b.xml >/dev/null 2>&1; echo '--all--'; cat /sdcard/u1b.xml | tr \">\" \"\\n\" | grep -oE '(text|content-desc)=\"[^\"]*\"' | grep -vE '=\"\"' | head -30"
+  },
+  {
+   "name": "u2-opt",
+   "shell": "uiautomator dump /sdcard/f.xml >/dev/null 2>&1; X=$(cat /sdcard/f.xml); tapby() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"text=\\\"$1\\\"\" | head -1); [ -n \"$L\" ] || L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"content-desc=\\\"$1\\\"\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; uiautomator dump /sdcard/t.xml >/dev/null 2>&1; X=$(cat /sdcard/t.xml); hit=0; for t in \"هاش تالف\" \"تالف\"; do if tapby \"$t\"; then echo \"TAPPED:$t\"; hit=1; break; fi; done; if [ \"$hit\" = 0 ]; then echo NOT-FOUND; fi; sleep 2; uiautomator dump /sdcard/t2.xml >/dev/null 2>&1; cat /sdcard/t2.xml | tr \">\" \"\\n\" | grep -oE '(text|content-desc)=\"[^\"]*\"' | grep -vE '=\"\"' | head -26"
+  },
+  {
+   "name": "u2-go",
+   "shell": "uiautomator dump /sdcard/f.xml >/dev/null 2>&1; X=$(cat /sdcard/f.xml); tapby() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"text=\\\"$1\\\"\" | head -1); [ -n \"$L\" ] || L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"content-desc=\\\"$1\\\"\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; uiautomator dump /sdcard/g2.xml >/dev/null 2>&1; X=$(cat /sdcard/g2.xml); if tapby \"تحديث المحرك\"; then echo UPDATE-TAP; else echo NO-UPDATE-BUTTON; fi; sleep 4; cat /sdcard/g3.xml | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]*\"' | grep -vE 'text=\"\"' | head -20"
+  },
+  {
+   "name": "u2-wait",
+   "shell": "sleep 30; echo '--screen--'; cat /sdcard/u2.xml | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]*\"' | grep -vE 'text=\"\"' | head -26; uiautomator dump /sdcard/v.xml >/dev/null 2>&1; echo '--version-lines--'; cat /sdcard/v.xml | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]*(عندك|متاح|المحرك|آخر تحديث|yt-dlp)[^\"]*\"' | head -8"
+  },
+  {
+   "name": "u2-wait2",
+   "shell": "sleep 30; echo '--screen--'; cat /sdcard/u2b.xml | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]*\"' | grep -vE 'text=\"\"' | head -26; uiautomator dump /sdcard/v.xml >/dev/null 2>&1; echo '--version-lines--'; cat /sdcard/v.xml | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]*(عندك|متاح|المحرك|آخر تحديث|yt-dlp)[^\"]*\"' | head -8"
+  },
+  {
+   "name": "u2-log",
+   "shell": "logcat -d -s Nazzel | tail -40"
+  },
+  {
+   "name": "u3-opt",
+   "shell": "uiautomator dump /sdcard/f.xml >/dev/null 2>&1; X=$(cat /sdcard/f.xml); tapby() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"text=\\\"$1\\\"\" | head -1); [ -n \"$L\" ] || L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"content-desc=\\\"$1\\\"\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; uiautomator dump /sdcard/t.xml >/dev/null 2>&1; X=$(cat /sdcard/t.xml); hit=0; for t in \"محرك مش شغال\" \"مش شغال\"; do if tapby \"$t\"; then echo \"TAPPED:$t\"; hit=1; break; fi; done; if [ \"$hit\" = 0 ]; then echo NOT-FOUND; fi; sleep 2; uiautomator dump /sdcard/t2.xml >/dev/null 2>&1; cat /sdcard/t2.xml | tr \">\" \"\\n\" | grep -oE '(text|content-desc)=\"[^\"]*\"' | grep -vE '=\"\"' | head -26"
+  },
+  {
+   "name": "u3-go",
+   "shell": "uiautomator dump /sdcard/f.xml >/dev/null 2>&1; X=$(cat /sdcard/f.xml); tapby() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"text=\\\"$1\\\"\" | head -1); [ -n \"$L\" ] || L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"content-desc=\\\"$1\\\"\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; uiautomator dump /sdcard/g4.xml >/dev/null 2>&1; X=$(cat /sdcard/g4.xml); if tapby \"تحديث المحرك\"; then echo UPDATE-TAP; else echo NO-UPDATE-BUTTON; fi; sleep 4; cat /sdcard/g5.xml | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]*\"' | grep -vE 'text=\"\"' | head -20"
+  },
+  {
+   "name": "u3-w20",
+   "shell": "sleep 20; echo '--screen--'; cat /sdcard/u3a.xml | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]*\"' | grep -vE 'text=\"\"' | head -24; uiautomator dump /sdcard/v.xml >/dev/null 2>&1; echo '--version-lines--'; cat /sdcard/v.xml | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]*(عندك|متاح|المحرك|آخر تحديث|yt-dlp)[^\"]*\"' | head -8"
+  },
+  {
+   "name": "u3-w50",
+   "shell": "sleep 30; echo '--screen--'; cat /sdcard/u3b.xml | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]*\"' | grep -vE 'text=\"\"' | head -24; uiautomator dump /sdcard/v.xml >/dev/null 2>&1; echo '--version-lines--'; cat /sdcard/v.xml | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]*(عندك|متاح|المحرك|آخر تحديث|yt-dlp)[^\"]*\"' | head -8"
+  },
+  {
+   "name": "u3-w90",
+   "shell": "sleep 40; echo '--screen--'; cat /sdcard/u3c.xml | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]*\"' | grep -vE 'text=\"\"' | head -24; uiautomator dump /sdcard/v.xml >/dev/null 2>&1; echo '--version-lines--'; cat /sdcard/v.xml | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]*(عندك|متاح|المحرك|آخر تحديث|yt-dlp)[^\"]*\"' | head -8"
+  },
+  {
+   "name": "u3-w150",
+   "shell": "sleep 60; echo '--screen--'; cat /sdcard/u3d.xml | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]*\"' | grep -vE 'text=\"\"' | head -24; uiautomator dump /sdcard/v.xml >/dev/null 2>&1; echo '--version-lines--'; cat /sdcard/v.xml | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]*(عندك|متاح|المحرك|آخر تحديث|yt-dlp)[^\"]*\"' | head -8"
+  },
+  {
+   "name": "u3-log",
+   "shell": "logcat -d -s Nazzel | tail -60"
+  },
+  {
+   "name": "r-dl",
    "tap": "التحميلات",
+   "settle": 3
+  },
+  {
+   "name": "r-rows",
+   "shell": "uiautomator dump /sdcard/r1.xml >/dev/null 2>&1; cat /sdcard/r1.xml | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]*\"' | grep -vE 'text=\"\"' | head -30"
+  },
+  {
+   "name": "r-details",
+   "shell": "uiautomator dump /sdcard/f.xml >/dev/null 2>&1; X=$(cat /sdcard/f.xml); tapby() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"text=\\\"$1\\\"\" | head -1); [ -n \"$L\" ] || L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"content-desc=\\\"$1\\\"\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; uiautomator dump /sdcard/r2.xml >/dev/null 2>&1; X=$(cat /sdcard/r2.xml); if tapby \"التفاصيل\"; then echo DETAILS-TAP; sleep 3; uiautomator dump /sdcard/r3.xml >/dev/null 2>&1; echo \"--raw--\"; cat /sdcard/r3.xml | grep -oE \"[^\\\"]*(الخطأ الخام|Exception|Error|HTTP)[^\\\"]*\" | head -6; else echo NO-DETAILS; fi"
+  },
+  {
+   "name": "r-set",
+   "tap": "الإعدادات",
    "settle": 2
   },
   {
-   "name": "b-t5",
-   "shell": "sleep 3; echo \"--notifcount--\"; dumpsys notification --noredact | grep -c \"pkg=com.nazzel.app\"; echo \"--notifs--\"; dumpsys notification --noredact | grep -A30 \"pkg=com.nazzel.app\" | grep -E \"android.title|android.text\" | tr \"\\n\" \" \"; echo; echo '--rows--'; uiautomator dump /sdcard/p.xml >/dev/null 2>&1; cat /sdcard/p.xml | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]*\"' | grep -vE 'text=\"\"' | head -32"
-  },
-  {
-   "name": "b-t20",
-   "shell": "sleep 15; echo \"--notifcount--\"; dumpsys notification --noredact | grep -c \"pkg=com.nazzel.app\"; echo \"--notifs--\"; dumpsys notification --noredact | grep -A30 \"pkg=com.nazzel.app\" | grep -E \"android.title|android.text\" | tr \"\\n\" \" \"; echo; echo '--rows--'; uiautomator dump /sdcard/p.xml >/dev/null 2>&1; cat /sdcard/p.xml | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]*\"' | grep -vE 'text=\"\"' | head -32"
-  },
-  {
-   "name": "b-t40",
-   "shell": "sleep 20; echo \"--notifcount--\"; dumpsys notification --noredact | grep -c \"pkg=com.nazzel.app\"; echo \"--notifs--\"; dumpsys notification --noredact | grep -A30 \"pkg=com.nazzel.app\" | grep -E \"android.title|android.text\" | tr \"\\n\" \" \"; echo; echo '--rows--'; uiautomator dump /sdcard/p.xml >/dev/null 2>&1; cat /sdcard/p.xml | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]*\"' | grep -vE 'text=\"\"' | head -32"
-  },
-  {
-   "name": "b-t70",
-   "shell": "sleep 30; echo \"--notifcount--\"; dumpsys notification --noredact | grep -c \"pkg=com.nazzel.app\"; echo \"--notifs--\"; dumpsys notification --noredact | grep -A30 \"pkg=com.nazzel.app\" | grep -E \"android.title|android.text\" | tr \"\\n\" \" \"; echo; echo '--rows--'; uiautomator dump /sdcard/p.xml >/dev/null 2>&1; cat /sdcard/p.xml | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]*\"' | grep -vE 'text=\"\"' | head -32"
-  },
-  {
-   "name": "b-drain",
-   "shell": "for i in $(seq 1 40); do uiautomator dump /sdcard/q.xml >/dev/null 2>&1; if ! cat /sdcard/q.xml | grep -qE 'كب/ث|بنجهّز'; then echo \"idle after $((i*6))s\"; break; fi; sleep 6; done; uiautomator dump /sdcard/p.xml >/dev/null 2>&1; cat /sdcard/p.xml | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]*\"' | grep -vE 'text=\"\"' | head -32"
-  },
-  {
-   "name": "b-log",
-   "shell": "logcat -d -s Nazzel | tail -30"
-  },
-  {
-   "name": "b-files",
-   "shell": "ls -l '/sdcard/Movies/نزّل' | head -8"
-  },
-  {
-   "name": "c-start",
-   "shell": "uiautomator dump /sdcard/f.xml >/dev/null 2>&1; X=$(cat /sdcard/f.xml); tapby() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"text=\\\"$1\\\"\" | head -1); [ -n \"$L\" ] || L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"content-desc=\\\"$1\\\"\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; tapcls() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -E \"EditText\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; if ! tapcls; then tapby \"الرئيسية\"; sleep 3; uiautomator dump /sdcard/f.xml >/dev/null 2>&1; X=$(cat /sdcard/f.xml); fi; if ! tapcls; then echo NO-FIELD; else input keyevent 123; for i in $(seq 1 45); do input keyevent 67; done; input text 'https://samplelib.com/mp4/sample-15s.mp4'; input keyevent 4; sleep 1; uiautomator dump /sdcard/g.xml >/dev/null 2>&1; X=$(cat /sdcard/g.xml); if tapby \"تحميل\"; then echo STARTED; else echo NO-BUTTON; fi; fi",
-   "settle": 2
-  },
-  {
-   "name": "c-dl",
-   "tap": "التحميلات",
-   "settle": 1
-  },
-  {
-   "name": "c-p20",
-   "shell": "sleep 18; echo '--rows--'; uiautomator dump /sdcard/p.xml >/dev/null 2>&1; cat /sdcard/p.xml | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]*\"' | grep -vE 'text=\"\"' | head -32; echo \"--rx--\"; cat /proc/net/dev | grep -E \"wlan0|eth0\" | tr -s \" \"; echo \"--parts--\"; find /data/user/0/com.nazzel.app /sdcard/Android/data/com.nazzel.app -name \"*.part\" 2>/dev/null | while read f; do ls -ls \"$f\"; done | head -4; echo \"--priv--\"; du -sk /data/user/0/com.nazzel.app/files 2>/dev/null"
-  },
-  {
-   "name": "c-pause",
-   "shell": "uiautomator dump /sdcard/f.xml >/dev/null 2>&1; X=$(cat /sdcard/f.xml); tapby() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"text=\\\"$1\\\"\" | head -1); [ -n \"$L\" ] || L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"content-desc=\\\"$1\\\"\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; tapcls() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -E \"EditText\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; uiautomator dump /sdcard/c.xml >/dev/null 2>&1; X=$(cat /sdcard/c.xml); if tapby \"إيقاف مؤقت\"; then echo PAUSED-TAP; else echo NO-PAUSE-BUTTON; fi; sleep 3; uiautomator dump /sdcard/c2.xml >/dev/null 2>&1; cat /sdcard/c2.xml | tr \">\" \"\\n\" | grep -oE '(text|content-desc)=\"[^\"]*\"' | grep -vE '=\"\"' | head -30"
-  },
-  {
-   "name": "c-f1",
-   "shell": "sleep 15; echo '--rows--'; uiautomator dump /sdcard/p.xml >/dev/null 2>&1; cat /sdcard/p.xml | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]*\"' | grep -vE 'text=\"\"' | head -32; echo \"--rx--\"; cat /proc/net/dev | grep -E \"wlan0|eth0\" | tr -s \" \"; echo \"--parts--\"; find /data/user/0/com.nazzel.app /sdcard/Android/data/com.nazzel.app -name \"*.part\" 2>/dev/null | while read f; do ls -ls \"$f\"; done | head -4; echo \"--priv--\"; du -sk /data/user/0/com.nazzel.app/files 2>/dev/null"
-  },
-  {
-   "name": "c-f2",
-   "shell": "sleep 15; echo '--rows--'; uiautomator dump /sdcard/p.xml >/dev/null 2>&1; cat /sdcard/p.xml | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]*\"' | grep -vE 'text=\"\"' | head -32; echo \"--rx--\"; cat /proc/net/dev | grep -E \"wlan0|eth0\" | tr -s \" \"; echo \"--parts--\"; find /data/user/0/com.nazzel.app /sdcard/Android/data/com.nazzel.app -name \"*.part\" 2>/dev/null | while read f; do ls -ls \"$f\"; done | head -4; echo \"--priv--\"; du -sk /data/user/0/com.nazzel.app/files 2>/dev/null"
-  },
-  {
-   "name": "c-resume",
-   "shell": "uiautomator dump /sdcard/f.xml >/dev/null 2>&1; X=$(cat /sdcard/f.xml); tapby() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"text=\\\"$1\\\"\" | head -1); [ -n \"$L\" ] || L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"content-desc=\\\"$1\\\"\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; tapcls() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -E \"EditText\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; uiautomator dump /sdcard/c3.xml >/dev/null 2>&1; X=$(cat /sdcard/c3.xml); for t in \"كمّل\" \"كمّل التحميل\" \"استئناف\" \"استكمال\" \"متابعة\" \"استمر\" \"واصل\"; do if tapby \"$t\"; then echo \"RESUMED:$t\"; break; fi; done; sleep 3; uiautomator dump /sdcard/c4.xml >/dev/null 2>&1; cat /sdcard/c4.xml | tr \">\" \"\\n\" | grep -oE '(text|content-desc)=\"[^\"]*\"' | grep -vE '=\"\"' | head -30"
-  },
-  {
-   "name": "c-after",
-   "shell": "sleep 18; echo '--rows--'; uiautomator dump /sdcard/p.xml >/dev/null 2>&1; cat /sdcard/p.xml | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]*\"' | grep -vE 'text=\"\"' | head -32; echo \"--rx--\"; cat /proc/net/dev | grep -E \"wlan0|eth0\" | tr -s \" \""
-  },
-  {
-   "name": "c-done",
-   "shell": "for i in $(seq 1 30); do uiautomator dump /sdcard/c5.xml >/dev/null 2>&1; if cat /sdcard/c5.xml | grep -q 'خلص'; then echo \"done after $((i*5))s\"; break; fi; sleep 5; done; uiautomator dump /sdcard/p.xml >/dev/null 2>&1; cat /sdcard/p.xml | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]*\"' | grep -vE 'text=\"\"' | head -32; echo \"--rx--\"; cat /proc/net/dev | grep -E \"wlan0|eth0\" | tr -s \" \"; echo '--saved--'; ls -l '/sdcard/Movies/نزّل' | head -10"
-  },
-  {
-   "name": "c-log",
-   "shell": "logcat -d -s Nazzel | tail -30"
-  },
-  {
-   "name": "d-flush",
-   "shell": "iptables -F OUTPUT; echo flushed"
-  },
-  {
-   "name": "d-block",
-   "shell": "rm -rf '/sdcard/Movies/نزّل'; touch '/sdcard/Movies/نزّل'; content delete --uri content://media/external/file --where \"_display_name='نزّل'\" 2>&1 | head -2; echo blocked"
-  },
-  {
-   "name": "d-start",
-   "shell": "uiautomator dump /sdcard/f.xml >/dev/null 2>&1; X=$(cat /sdcard/f.xml); tapby() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"text=\\\"$1\\\"\" | head -1); [ -n \"$L\" ] || L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"content-desc=\\\"$1\\\"\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; tapcls() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -E \"EditText\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; if ! tapcls; then tapby \"الرئيسية\"; sleep 3; uiautomator dump /sdcard/f.xml >/dev/null 2>&1; X=$(cat /sdcard/f.xml); fi; if ! tapcls; then echo NO-FIELD; else input keyevent 123; for i in $(seq 1 45); do input keyevent 67; done; input text 'https://media.w3.org/2010/05/bunny/trailer.mp4'; input keyevent 4; sleep 1; uiautomator dump /sdcard/g.xml >/dev/null 2>&1; X=$(cat /sdcard/g.xml); if tapby \"تحميل\"; then echo STARTED; else echo NO-BUTTON; fi; fi",
-   "settle": 2
-  },
-  {
-   "name": "d-wait",
-   "shell": "for i in $(seq 1 30); do uiautomator dump /sdcard/d0.xml >/dev/null 2>&1; if cat /sdcard/d0.xml | grep -q 'خلص'; then echo \"done after $((i*5))s\"; break; fi; sleep 5; done; uiautomator dump /sdcard/p.xml >/dev/null 2>&1; cat /sdcard/p.xml | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]*\"' | grep -vE 'text=\"\"' | head -32"
-  },
-  {
-   "name": "d-notif",
-   "shell": "dumpsys notification --noredact | grep -A40 'pkg=com.nazzel.app' | grep -E 'android.title|android.text|big|tickerText' | tr '\\n' ' '; echo"
-  },
-  {
-   "name": "d-service",
-   "shell": "echo '--service-log--'; logcat -d -s Nazzel | grep -E 'service stopping|done notification' | tail -6; sleep 12; echo '--after-12s--'; dumpsys notification --noredact | grep -A40 'pkg=com.nazzel.app' | grep -E 'android.title|android.text|big' | tr '\\n' ' '; echo"
-  },
-  {
-   "name": "d-pull",
-   "shell": "cmd statusbar expand-notifications; sleep 2; uiautomator dump /sdcard/d1.xml >/dev/null 2>&1; cat /sdcard/d1.xml | tr \">\" \"\\n\" | grep -oE '(text|content-desc)=\"[^\"]*\"' | grep -vE '=\"\"' | head -30"
-  },
-  {
-   "name": "d-expand",
-   "shell": "uiautomator dump /sdcard/f.xml >/dev/null 2>&1; X=$(cat /sdcard/f.xml); tapby() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"text=\\\"$1\\\"\" | head -1); [ -n \"$L\" ] || L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"content-desc=\\\"$1\\\"\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; tapcls() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -E \"EditText\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; uiautomator dump /sdcard/d2.xml >/dev/null 2>&1; X=$(cat /sdcard/d2.xml); if tapby \"توسيع\"; then echo EXPANDED; else echo NO-EXPAND; fi; sleep 2; uiautomator dump /sdcard/d3.xml >/dev/null 2>&1; cat /sdcard/d3.xml | tr \">\" \"\\n\" | grep -oE '(text|content-desc)=\"[^\"]*\"' | grep -vE '=\"\"' | head -34"
-  },
-  {
-   "name": "d-big",
-   "shell": "echo '--big--'; dumpsys notification --noredact | grep -A40 'pkg=com.nazzel.app' | grep -E 'android.title|android.text|big' | tr '\\n' ' '; echo"
-  },
-  {
-   "name": "d-collapse",
-   "shell": "cmd statusbar collapse; sleep 1; echo collapsed"
-  },
-  {
-   "name": "z-restore",
-   "shell": "iptables -F OUTPUT; iptables -P OUTPUT ACCEPT; echo restored"
+   "name": "r-engine",
+   "shell": "uiautomator dump /sdcard/f.xml >/dev/null 2>&1; X=$(cat /sdcard/f.xml); tapby() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"text=\\\"$1\\\"\" | head -1); [ -n \"$L\" ] || L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"content-desc=\\\"$1\\\"\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; uiautomator dump /sdcard/r4.xml >/dev/null 2>&1; X=$(cat /sdcard/r4.xml); tapby \"المحرك\"; sleep 3; uiautomator dump /sdcard/v.xml >/dev/null 2>&1; echo '--version-lines--'; cat /sdcard/v.xml | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]*(عندك|متاح|المحرك|آخر تحديث|yt-dlp)[^\"]*\"' | head -8"
   },
   {
    "name": "z-logcat",
