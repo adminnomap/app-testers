@@ -1,5 +1,5 @@
 {
-  "name": "nazzel 1.0.31-test4 (1035) run12: save-failure notification sampled per second, the Nazzel diagnostic log lines, the shade, and the retry",
+  "name": "nazzel 1.0.31-test5 (1036) run13: save-failure notification per second + shade with the path, the raw error line in details, Nazzel log perms",
   "app_id": "com.nazzel.app",
   "cold_start": false,
   "steps": [
@@ -17,12 +17,12 @@
       "shell": "rm -rf /sdcard/Android/data/com.nazzel.app/files/Nazzel; rm -rf '/sdcard/Movies/نزّل' '/sdcard/Music/نزّل'; mkdir -p '/sdcard/Movies/نزّل'; logcat -c; echo cleaned"
     },
     {
-      "name": "n-block",
-      "shell": "rm -rf '/sdcard/Movies/نزّل'; touch '/sdcard/Movies/نزّل'; echo blocked"
+      "name": "n-perm",
+      "shell": "cmd appops get com.nazzel.app POST_NOTIFICATION 2>&1 | head -3; dumpsys package com.nazzel.app | grep -E 'POST_NOTIFICATIONS|android.permission.POST' | head -4"
     },
     {
-      "name": "n-perm",
-      "shell": "dumpsys package com.nazzel.app | grep -A2 'POST_NOTIFICATIONS' | head -6; echo '--appops--'; cmd appops get com.nazzel.app POST_NOTIFICATION 2>&1 | head -3"
+      "name": "n-block",
+      "shell": "rm -rf '/sdcard/Movies/نزّل'; touch '/sdcard/Movies/نزّل'; echo blocked"
     },
     {
       "name": "n-relaunch",
@@ -56,11 +56,11 @@
     },
     {
       "name": "n-loop",
-      "shell": "for i in $(seq 1 18); do echo \"== second $i\"; dumpsys notification --noredact 2>/dev/null | grep -A30 \"pkg=com.nazzel.app\" | grep -E \"android.title|android.text|NotificationRecord|active\" | tr \"\n\" \" \"; echo; sleep 1; done"
+      "shell": "for i in $(seq 1 18); do echo \"== second $i\"; dumpsys notification --noredact 2>/dev/null | grep -A30 \"pkg=com.nazzel.app\" | grep -E \"android.title|android.text|NotificationRecord\" | tr \"\\n\" \" \"; echo; sleep 1; done"
     },
     {
       "name": "n-log",
-      "shell": "echo '--tag Nazzel--'; logcat -d -s Nazzel 2>/dev/null | tail -25; echo '--grep--'; logcat -d 2>/dev/null | grep -iE 'done notification posted|service stopping, notifications|unsaved=' | tail -10"
+      "shell": "echo '--tag Nazzel--'; logcat -d -s Nazzel 2>/dev/null | tail -30; echo '--grep--'; logcat -d 2>/dev/null | grep -iE 'done notification posted|service stopping, notifications' | tail -8"
     },
     {
       "name": "n-screen",
@@ -68,7 +68,7 @@
     },
     {
       "name": "n-pull",
-      "shell": "cmd statusbar expand-notifications; sleep 2; uiautomator dump /sdcard/n2.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/n2.xml | sort -u | head -30"
+      "shell": "cmd statusbar expand-notifications; sleep 2; uiautomator dump /sdcard/n2.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/n2.xml | sort -u | head -34"
     },
     {
       "name": "n-pull-notif",
@@ -94,6 +94,80 @@
     {
       "name": "n-retry-files",
       "shell": "echo '--private--'; ls -l /data/user/0/com.nazzel.app/files/Nazzel_private/ 2>/dev/null | head -3; echo '--gallery--'; content query --uri content://media/external/video/media --projection _display_name:relative_path:_size 2>&1 | tail -3"
+    },
+    {
+      "name": "d-throttle",
+      "shell": "iptables -I OUTPUT 1 -p tcp --dport 443 -m limit --limit 60/sec --limit-burst 60 -j ACCEPT; iptables -I OUTPUT 2 -p tcp --dport 443 -j DROP; echo throttled"
+    },
+    {
+      "name": "d-relaunch",
+      "shell": "am force-stop com.nazzel.app; am start -n com.nazzel.app/.MainActivity",
+      "settle": 8
+    },
+    {
+      "name": "d-accept",
+      "tap": "موافق",
+      "settle": 3
+    },
+    {
+      "name": "d-link",
+      "tap": "https://",
+      "settle": 1
+    },
+    {
+      "name": "d-type",
+      "type": "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/1080/Big_Buck_Bunny_1080_10s_30MB.mp4",
+      "settle": 2
+    },
+    {
+      "name": "d-kb",
+      "shell": "input keyevent 4",
+      "settle": 2
+    },
+    {
+      "name": "d-probe",
+      "tap": "تحميل",
+      "settle": 1
+    },
+    {
+      "name": "d-p45",
+      "shell": "sleep 42; uiautomator dump /sdcard/d0.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/d0.xml | sort -u | head -20"
+    },
+    {
+      "name": "d-netdown",
+      "shell": "svc wifi disable; svc data disable; settings put global airplane_mode_on 1; am broadcast -a android.intent.action.AIRPLANE_MODE --ez state true >/dev/null 2>&1; echo netdown"
+    },
+    {
+      "name": "d-wait",
+      "shell": "sleep 70; uiautomator dump /sdcard/d1.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/d1.xml | sort -u | head -24"
+    },
+    {
+      "name": "d-details",
+      "shell": "uiautomator dump /sdcard/tb.xml >/dev/null 2>&1; L=$(tr \">\" \"\\n\" < /sdcard/tb.xml | grep -F 'text=\"التفاصيل\"' | head -1); B=$(printf \"%s\" \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); echo \"B=$B\"; if [ -n \"$B\" ]; then N=$(printf \"%s\" \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; echo \"tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 ))\"; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); else echo no-button; fi; echo tapped; sleep 3"
+    },
+    {
+      "name": "d-details-dump",
+      "shell": "uiautomator dump /sdcard/d2.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/d2.xml | sort -u | head -34"
+    },
+    {
+      "name": "d-details-scroll",
+      "shell": "input swipe 540 1900 540 800 300; sleep 1; uiautomator dump /sdcard/d3.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/d3.xml | sort -u | head -34"
+    },
+    {
+      "name": "d-raw",
+      "shell": "echo '--raw error lines--'; grep -ohE '[^\"]*(Exception|Error|Errno|unreachable|URLError|raw|الخطأ الخام)[^\"]*' /sdcard/d2.xml /sdcard/d3.xml 2>/dev/null | sort -u | head -8"
+    },
+    {
+      "name": "d-log",
+      "shell": "logcat -d -s Nazzel 2>/dev/null | tail -25"
+    },
+    {
+      "name": "d-netup",
+      "shell": "settings put global airplane_mode_on 0; am broadcast -a android.intent.action.AIRPLANE_MODE --ez state false >/dev/null 2>&1; svc wifi enable; svc data enable; echo netup"
+    },
+    {
+      "name": "d-restore",
+      "shell": "iptables -F OUTPUT; iptables -P OUTPUT ACCEPT; echo restored"
     },
     {
       "name": "z-logcat",
