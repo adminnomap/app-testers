@@ -1,5 +1,5 @@
 {
- "name": "run26 test12 notification audit",
+ "name": "run24 test13 home+engine screenshots",
  "app_id": "com.nazzel.app",
  "cold_start": true,
  "steps": [
@@ -14,7 +14,7 @@
   },
   {
    "name": "0-clean",
-   "shell": "rm -rf /data/user/0/com.nazzel.app/files/Nazzel_private; rm -rf '/sdcard/Movies/نزّل'; mkdir -p '/sdcard/Movies/نزّل'; logcat -c; echo ok"
+   "shell": "rm -rf /data/user/0/com.nazzel.app/files/Nazzel_private; logcat -c; echo ok"
   },
   {
    "name": "t-accept",
@@ -22,32 +22,24 @@
    "settle": 4
   },
   {
-   "name": "n0-shade-idle",
-   "shell": "cmd statusbar expand-notifications; sleep 3; uiautomator dump /sdcard/sh.xml; echo \"--shade-text--\"; cat /sdcard/sh.xml | tr \">\" \"\\n\" | grep -oE \"text=\\\"[^\\\"]*\\\"\" | grep -vE \"=\\\"\\\"\" | head -30; echo \"--app-notifs--\"; dumpsys notification --noredact 2>/dev/null | grep -E \"NotificationRecord|pkg=com.nazzel|android.title|android.text|id=\" | grep -B1 -A2 nazzel | head -40; echo \"--maxint-count--\"; dumpsys notification --noredact 2>/dev/null | grep -c 2147483647; cmd statusbar collapse"
+   "name": "home",
+   "shell": "uiautomator dump /sdcard/h.xml >/dev/null 2>&1; echo \"--home--\"; cat /sdcard/h.xml | tr \">\" \"\\n\" | grep -oE \"text=\\\"[^\\\"]*\\\"\" | grep -vE \"=\\\"\\\"\" | head 44"
   },
   {
-   "name": "n1-start",
-   "shell": "uiautomator dump /sdcard/f.xml >/dev/null 2>&1; X=$(cat /sdcard/f.xml); tapby() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"text=\\\"$1\\\"\" | head -1); [ -n \"$L\" ] || L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"content-desc=\\\"$1\\\"\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; cls() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -E \"EditText\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; CX=$(( ($1+$3)/2 )); CY=$(( ($2+$4)/2 )); }; tapcls() { cls && input tap $CX $CY; }; monkey -p com.nazzel.app -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 2; uiautomator dump /sdcard/hh.xml >/dev/null 2>&1; X=$(cat /sdcard/hh.xml); if tapby \"موافق\"; then echo ACCEPTED; sleep 2; uiautomator dump /sdcard/hh.xml >/dev/null 2>&1; X=$(cat /sdcard/hh.xml); fi; if tapby \"الرئيسية\"; then echo HOME-TAB; fi; sleep 1; uiautomator dump /sdcard/b.xml >/dev/null 2>&1; X=$(cat /sdcard/b.xml); if ! tapcls; then echo NO-FIELD; else input keyevent 123; for i in $(seq 1 130); do input keyevent 67; done; input text 'https://download.samplelib.com/mp4/sample-10s.mp4'; input keyevent 111; sleep 1; uiautomator dump /sdcard/b2.xml >/dev/null 2>&1; X=$(cat /sdcard/b2.xml); for t in \"تحميل\" \"نزّل\"; do if tapby \"$t\"; then echo \"BTN:$t\"; break; fi; done; fi; sleep 3"
+   "name": "home-check",
+   "shell": "cat /sdcard/h.xml | grep -c 'أو اختار جودة'; cat /sdcard/h.xml | grep -c 'المحرك بيتجهز'; echo '--above: gode-line count / engine-line count'"
   },
   {
-   "name": "n2-shade-live",
-   "shell": "cmd statusbar expand-notifications; sleep 3; uiautomator dump /sdcard/sh.xml; echo \"--shade-text--\"; cat /sdcard/sh.xml | tr \">\" \"\\n\" | grep -oE \"text=\\\"[^\\\"]*\\\"\" | grep -vE \"=\\\"\\\"\" | head -30; echo \"--app-notifs--\"; dumpsys notification --noredact 2>/dev/null | grep -E \"NotificationRecord|pkg=com.nazzel|android.title|android.text|id=\" | grep -B1 -A2 nazzel | head -40; echo \"--maxint-count--\"; dumpsys notification --noredact 2>/dev/null | grep -c 2147483647; cmd statusbar collapse"
+   "name": "set-open",
+   "shell": "uiautomator dump /sdcard/f.xml >/dev/null 2>&1; X=$(cat /sdcard/f.xml); tapby() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"text=\\\"$1\\\"\" | head -1); [ -n \"$L\" ] || L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"content-desc=\\\"$1\\\"\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; if tapby \"الإعدادات\"; then echo TAPPED; fi; sleep 4; uiautomator dump /sdcard/s.xml >/dev/null 2>&1; echo \"--settings--\"; cat /sdcard/s.xml | tr \">\" \"\\n\" | grep -oE \"text=\\\"[^\\\"]*\\\"\" | grep -vE \"=\\\"\\\"\" | head 46"
   },
   {
-   "name": "n3-wait",
-   "shell": "sleep 12; echo waited"
+   "name": "set-engine",
+   "shell": "cat /sdcard/s.xml | grep -oE 'text=\"[^\"]*\"' | grep -vE '=\"\"' | head -46; echo '--engine-line--'; cat /sdcard/s.xml | grep -c 'بيتجهز'"
   },
   {
-   "name": "n4-shade-done",
-   "shell": "cmd statusbar expand-notifications; sleep 3; uiautomator dump /sdcard/sh.xml; echo \"--shade-text--\"; cat /sdcard/sh.xml | tr \">\" \"\\n\" | grep -oE \"text=\\\"[^\\\"]*\\\"\" | grep -vE \"=\\\"\\\"\" | head -30; echo \"--app-notifs--\"; dumpsys notification --noredact 2>/dev/null | grep -E \"NotificationRecord|pkg=com.nazzel|android.title|android.text|id=\" | grep -B1 -A2 nazzel | head -40; echo \"--maxint-count--\"; dumpsys notification --noredact 2>/dev/null | grep -c 2147483647; cmd statusbar collapse"
-  },
-  {
-   "name": "n5-log",
-   "shell": "logcat -d -s Nazzel | grep -a 'active=' | tail -10; echo '--all-active-lines--'; logcat -d -s Nazzel | grep -ac 'active='; echo '--maxint-in-log--'; logcat -d | grep -ac 2147483647"
-  },
-  {
-   "name": "n6-ids",
-   "shell": "dumpsys notification --noredact 2>/dev/null | grep -E 'id=2147483647' -A6 | head -30"
+   "name": "set-scroll",
+   "shell": "input swipe 540 1600 540 900 400; sleep 2; uiautomator dump /sdcard/s2.xml >/dev/null 2>&1; echo \"--settings2--\"; cat /sdcard/s2.xml | tr \">\" \"\\n\" | grep -oE \"text=\\\"[^\\\"]*\\\"\" | grep -vE \"=\\\"\\\"\" | head 40"
   },
   {
    "name": "z-logcat",
