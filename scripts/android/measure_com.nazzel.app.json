@@ -1,7 +1,7 @@
 {
-  "name": "nazzel 1.0.31: open+nav (a), mp4 download+library+gallery (b), watchdog on network cut (c), cancel kills ffmpeg (d), forced save failure (e)",
+  "name": "nazzel 1.0.31 run2: watchdog mid-download on a throttled network, cancel stops the download, save failure on the real folders",
   "app_id": "com.nazzel.app",
-  "cold_start": true,
+  "cold_start": false,
   "steps": [
     {
       "name": "0-version",
@@ -13,155 +13,18 @@
       "settle": 3
     },
     {
-      "name": "0-whoami",
-      "shell": "id"
-    },
-    {
-      "name": "0-clear-log",
-      "shell": "logcat -c; logcat -b crash -c; echo cleared"
-    },
-    {
-      "name": "a-launch",
-      "shell": "am force-stop com.nazzel.app; am start -W -n com.nazzel.app/.MainActivity",
-      "settle": 8
-    },
-    {
-      "name": "a-launch-screen",
+      "name": "0-throttle",
+      "adb_raw": "emu network speed edge",
       "settle": 2
     },
     {
-      "name": "a-launch-dump",
-      "shell": "uiautomator dump /sdcard/a0.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/a0.xml | sort -u | head -20"
-    },
-    {
-      "name": "a-accept-legal",
-      "tap": "موافق",
-      "settle": 2
-    },
-    {
-      "name": "a-after-legal-dump",
-      "shell": "uiautomator dump /sdcard/a1.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/a1.xml | sort -u | head -20"
-    },
-    {
-      "name": "a-nav-downloads",
-      "tap": "التحميلات",
-      "settle": 3
-    },
-    {
-      "name": "a-nav-downloads-dump",
-      "shell": "uiautomator dump /sdcard/a2.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/a2.xml | sort -u | head -20"
-    },
-    {
-      "name": "a-nav-library",
-      "tap": "المكتبة",
-      "settle": 3
-    },
-    {
-      "name": "a-nav-library-dump",
-      "shell": "uiautomator dump /sdcard/a3.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/a3.xml | sort -u | head -20"
-    },
-    {
-      "name": "a-nav-settings",
-      "tap": "الإعدادات",
-      "settle": 3
-    },
-    {
-      "name": "a-nav-settings-dump",
-      "shell": "uiautomator dump /sdcard/a4.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/a4.xml | sort -u | head -25"
-    },
-    {
-      "name": "a-nav-home",
-      "tap": "الرئيسية",
-      "settle": 3
-    },
-    {
-      "name": "a-nav-home-dump",
-      "shell": "uiautomator dump /sdcard/a5.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/a5.xml | sort -u | head -15"
-    },
-    {
-      "name": "a-alive",
-      "shell": "pidof com.nazzel.app; dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity' | head -2"
-    },
-    {
-      "name": "a-crash-buffer",
-      "shell": "logcat -d -b crash | tail -30; echo '--fatal--'; logcat -d | grep -E 'FATAL EXCEPTION|AndroidRuntime.*nazzel' | tail -10"
-    },
-    {
-      "name": "b-ps-before",
-      "shell": "ps -A | grep -iE 'ffmpeg|youtubedl|nazzel' | head -8"
-    },
-    {
-      "name": "b-link",
-      "tap": "https://",
-      "settle": 1
-    },
-    {
-      "name": "b-type",
-      "type": "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/360/Big_Buck_Bunny_360_10s_1MB.mp4",
-      "settle": 2
-    },
-    {
-      "name": "b-kb",
-      "shell": "input keyevent 4",
-      "settle": 2
-    },
-    {
-      "name": "b-probe",
-      "tap": "تحميل",
-      "settle": 2
-    },
-    {
-      "name": "b-rows",
-      "wait_for": [
-        "اختار الجودة",
-        "فشل",
-        "بيتحمّل",
-        "غير مدعوم"
-      ],
-      "timeout": 150
-    },
-    {
-      "name": "b-sheet-dump",
-      "shell": "uiautomator dump /sdcard/b0.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/b0.xml | sort -u | head -25"
-    },
-    {
-      "name": "b-pick",
-      "tap": "360p",
-      "settle": 5
-    },
-    {
-      "name": "b-pick-dump",
-      "shell": "uiautomator dump /sdcard/b1.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/b1.xml | sort -u | head -25"
-    },
-    {
-      "name": "b-ps-during",
-      "shell": "ps -A | grep -iE 'ffmpeg|youtubedl' | head -5"
-    },
-    {
-      "name": "b-wait",
-      "settle": 45
-    },
-    {
-      "name": "b-after-dump",
-      "shell": "uiautomator dump /sdcard/b2.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/b2.xml | sort -u | head -25"
-    },
-    {
-      "name": "b-gallery",
-      "shell": "content query --uri content://media/external/video/media --projection _display_name:relative_path:_size 2>&1 | tail -6; echo '--files--'; find /sdcard -name '*.mp4' -mmin -10 2>/dev/null | head -5; find /sdcard -name '*.mp4' -mmin -10 -exec ls -l {} \\; 2>/dev/null | head -5"
-    },
-    {
-      "name": "b-library",
-      "tap": "المكتبة",
-      "settle": 3
-    },
-    {
-      "name": "b-library-dump",
-      "shell": "uiautomator dump /sdcard/b3.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/b3.xml | sort -u | head -25"
+      "name": "0-throttle-check",
+      "adb_raw": "emu network status"
     },
     {
       "name": "c-relaunch",
       "shell": "am force-stop com.nazzel.app; am start -n com.nazzel.app/.MainActivity",
-      "settle": 7
+      "settle": 8
     },
     {
       "name": "c-link",
@@ -170,7 +33,7 @@
     },
     {
       "name": "c-type",
-      "type": "https://soundcloud.com/forss/flickermood",
+      "type": "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_10MB.mp4",
       "settle": 2
     },
     {
@@ -181,72 +44,62 @@
     {
       "name": "c-probe",
       "tap": "تحميل",
-      "settle": 2
-    },
-    {
-      "name": "c-rows",
-      "wait_for": [
-        "اختار الجودة",
-        "فشل",
-        "بيتحمّل"
-      ],
-      "timeout": 150
-    },
-    {
-      "name": "c-sheet-dump",
-      "shell": "uiautomator dump /sdcard/c0.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/c0.xml | sort -u | head -25"
-    },
-    {
-      "name": "c-pick",
-      "tap": "صوت فقط MP3",
       "settle": 3
     },
     {
-      "name": "c-ps-during",
-      "shell": "ps -A | grep -iE 'ffmpeg|python' | head -8"
+      "name": "c-running",
+      "shell": "sleep 10; uiautomator dump /sdcard/c0.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/c0.xml | sort -u | head -25"
     },
     {
-      "name": "c-net-cut",
+      "name": "c-ps",
+      "shell": "ps -A | grep -iE 'ffmpeg|python' | head -5"
+    },
+    {
+      "name": "c-cut",
       "shell": "iptables -I OUTPUT -p tcp --dport 443 -j DROP; iptables -I OUTPUT -p tcp --dport 80 -j DROP; echo cut",
       "settle": 2
     },
     {
-      "name": "c-t30-dump",
+      "name": "c-t30",
       "shell": "sleep 30; uiautomator dump /sdcard/c1.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/c1.xml | sort -u | head -25"
     },
     {
-      "name": "c-t120-dump",
-      "shell": "sleep 90; uiautomator dump /sdcard/c2.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/c2.xml | sort -u | head -25"
+      "name": "c-t90",
+      "shell": "sleep 60; uiautomator dump /sdcard/c2.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/c2.xml | sort -u | head -25"
     },
     {
-      "name": "c-t210-dump",
-      "shell": "sleep 90; uiautomator dump /sdcard/c3.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/c3.xml | sort -u | head -25"
+      "name": "c-t150",
+      "shell": "sleep 60; uiautomator dump /sdcard/c3.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/c3.xml | sort -u | head -25"
     },
     {
-      "name": "c-t270-dump",
+      "name": "c-t210",
       "shell": "sleep 60; uiautomator dump /sdcard/c4.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/c4.xml | sort -u | head -25"
     },
     {
-      "name": "c-watchdog-grep",
-      "shell": "echo '--watchdog text in dumps--'; grep -l 'فوقفناه' /sdcard/c*.xml 2>/dev/null; grep -oh 'التحميل وقف[^\"]*' /sdcard/c*.xml 2>/dev/null | head -3; echo '--stop label--'; grep -oh 'اتوقف\\|إيقاف\\|بيتحمّل\\|فشل' /sdcard/c*.xml 2>/dev/null | sort -u | head -6"
+      "name": "c-t270",
+      "shell": "sleep 60; uiautomator dump /sdcard/c5.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/c5.xml | sort -u | head -25"
+    },
+    {
+      "name": "c-wd-grep",
+      "shell": "echo '--watchdog--'; grep -l 'فوقفناه' /sdcard/c*.xml 2>/dev/null; grep -oh 'التحميل وقف[^\"]*' /sdcard/c*.xml 2>/dev/null | head -3; echo '--state--'; grep -oh 'بيتحمّل[^\"]*\\|اتوقف[^\"]*\\|خلص[^\"]*\\|فشل[^\"]*' /sdcard/c*.xml 2>/dev/null | sort -u | head -8"
     },
     {
       "name": "c-ps-after",
-      "shell": "ps -A | grep -iE 'ffmpeg|python' | head -8"
+      "shell": "ps -A | grep -iE 'ffmpeg|python' | head -5"
     },
     {
       "name": "c-app-log",
-      "shell": "logcat -d | grep -iE 'watchdog|nazzel.*(stop|stall|تقدّم)|FFmpeg' | tail -20"
+      "shell": "logcat -d | grep -iE 'watchdog|وقفلناه|فوقفناه|stall|no progress' | tail -12"
     },
     {
-      "name": "c-net-restore",
+      "name": "c-restore",
       "shell": "iptables -D OUTPUT -p tcp --dport 443 -j DROP; iptables -D OUTPUT -p tcp --dport 80 -j DROP; echo restored",
       "settle": 2
     },
     {
       "name": "d-relaunch",
       "shell": "am force-stop com.nazzel.app; am start -n com.nazzel.app/.MainActivity",
-      "settle": 7
+      "settle": 8
     },
     {
       "name": "d-link",
@@ -255,7 +108,7 @@
     },
     {
       "name": "d-type",
-      "type": "https://soundcloud.com/forss/flickermood",
+      "type": "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_10MB.mp4",
       "settle": 2
     },
     {
@@ -266,60 +119,68 @@
     {
       "name": "d-probe",
       "tap": "تحميل",
-      "settle": 2
-    },
-    {
-      "name": "d-rows",
-      "wait_for": [
-        "اختار الجودة",
-        "فشل",
-        "بيتحمّل"
-      ],
-      "timeout": 150
-    },
-    {
-      "name": "d-pick",
-      "tap": "صوت فقط MP3",
       "settle": 3
     },
     {
-      "name": "d-ps-before",
-      "shell": "echo '--ps before cancel--'; ps -A | grep -iE 'ffmpeg|python' | head -8"
+      "name": "d-running",
+      "shell": "sleep 10; uiautomator dump /sdcard/d0.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/d0.xml | sort -u | head -25"
     },
     {
-      "name": "d-cancel-tap",
+      "name": "d-ps-before",
+      "shell": "echo '--ps before--'; ps -A | grep -iE 'ffmpeg|python' | head -5"
+    },
+    {
+      "name": "d-stage-before",
+      "shell": "echo '--stage before--'; find /sdcard/Android/data/com.nazzel.app/files/Nazzel -type f -mmin -5 -exec ls -l {} \\; 2>/dev/null | tail -3"
+    },
+    {
+      "name": "d-cancel",
       "tap": "إلغاء",
       "settle": 2
     },
     {
-      "name": "d-after-cancel-dump",
-      "shell": "uiautomator dump /sdcard/d0.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/d0.xml | sort -u | head -20"
+      "name": "d-cancel-dump",
+      "shell": "uiautomator dump /sdcard/d1.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/d1.xml | sort -u | head -20"
+    },
+    {
+      "name": "d-cancel-confirm",
+      "tap": "إلغاء",
+      "settle": 2
+    },
+    {
+      "name": "d-after-dump",
+      "shell": "uiautomator dump /sdcard/d2.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/d2.xml | sort -u | head -20"
     },
     {
       "name": "d-ps-after-2s",
-      "shell": "sleep 2; echo '--ps 2s after cancel--'; ps -A | grep -iE 'ffmpeg|python' | head -8"
+      "shell": "echo '--ps 2s--'; ps -A | grep -iE 'ffmpeg|python' | head -5"
     },
     {
-      "name": "d-ps-after-10s",
-      "shell": "sleep 8; echo '--ps 10s after cancel--'; ps -A | grep -iE 'ffmpeg|python' | head -8"
+      "name": "d-stage-3s",
+      "shell": "sleep 3; echo '--stage 3s--'; find /sdcard/Android/data/com.nazzel.app/files/Nazzel -type f -mmin -5 -exec ls -l {} \\; 2>/dev/null | tail -3"
     },
     {
-      "name": "d-dump",
-      "shell": "uiautomator dump /sdcard/d1.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/d1.xml | sort -u | head -25"
+      "name": "d-stage-15s",
+      "shell": "sleep 12; echo '--stage 15s--'; find /sdcard/Android/data/com.nazzel.app/files/Nazzel -type f -mmin -5 -exec ls -l {} \\; 2>/dev/null | tail -3"
     },
     {
-      "name": "e-find-dir",
-      "shell": "content query --uri content://media/external/video/media --projection relative_path 2>/dev/null | grep -oE 'relative_path=[^,}]*' | head -3; echo '--appdirs--'; ls -d /sdcard/*/ 2>/dev/null | head -12"
+      "name": "d-ps-after-15s",
+      "shell": "echo '--ps 15s--'; ps -A | grep -iE 'ffmpeg|python' | head -5"
     },
     {
-      "name": "e-block-save",
-      "shell": "for d in '/sdcard/Movies/نزّل' '/sdcard/Movies/Nazzel' '/sdcard/Download/نزّل' '/sdcard/Download/Nazzel' '/sdcard/نزّل' '/sdcard/Nazzel'; do if [ -d \"$d\" ]; then echo \"blocking $d\"; rm -rf \"$d\"; touch \"$d\"; fi; done; ls -ld /sdcard/Movies/* /sdcard/Download/* 2>/dev/null | head -10",
+      "name": "e-unthrottle",
+      "adb_raw": "emu network speed full",
       "settle": 2
+    },
+    {
+      "name": "e-block",
+      "shell": "for d in '/sdcard/Movies/نزّل' '/sdcard/Music/نزّل'; do if [ -d \"$d\" ]; then rm -rf \"$d\"; touch \"$d\"; echo \"blocked $d\"; fi; done; ls -l '/sdcard/Movies/نزّل' '/sdcard/Music/نزّل' 2>&1",
+      "settle": 1
     },
     {
       "name": "e-relaunch",
       "shell": "am force-stop com.nazzel.app; am start -n com.nazzel.app/.MainActivity",
-      "settle": 7
+      "settle": 8
     },
     {
       "name": "e-link",
@@ -328,7 +189,7 @@
     },
     {
       "name": "e-type",
-      "type": "https://soundcloud.com/forss/flickermood",
+      "type": "https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_10MB.mp4",
       "settle": 2
     },
     {
@@ -339,37 +200,32 @@
     {
       "name": "e-probe",
       "tap": "تحميل",
-      "settle": 2
-    },
-    {
-      "name": "e-rows",
-      "wait_for": [
-        "اختار الجودة",
-        "فشل",
-        "بيتحمّل"
-      ],
-      "timeout": 150
-    },
-    {
-      "name": "e-pick",
-      "tap": "صوت فقط MP3",
       "settle": 3
     },
     {
       "name": "e-wait",
-      "settle": 50
+      "shell": "sleep 35; uiautomator dump /sdcard/e0.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/e0.xml | sort -u | head -30"
     },
     {
-      "name": "e-dump",
+      "name": "e-files",
+      "shell": "echo '--stage--'; find /sdcard/Android/data/com.nazzel.app/files/Nazzel -type f -mmin -5 -exec ls -l {} \\; 2>/dev/null | tail -5; echo '--gallery--'; content query --uri content://media/external/video/media --projection _display_name:relative_path:_size 2>&1 | tail -4"
+    },
+    {
+      "name": "e-dump2",
       "shell": "uiautomator dump /sdcard/e1.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/e1.xml | sort -u | head -30"
     },
     {
-      "name": "e-files-kept",
-      "shell": "echo '--app files--'; find /sdcard/Android/data/com.nazzel.app -type f -mmin -15 2>/dev/null | head -10; echo '--internal--'; find /data/data/com.nazzel.app -type f \\( -name '*.mp3' -o -name '*.part' -o -name '*.mp4' \\) 2>/dev/null | head -10; echo '--sizes--'; find /sdcard/Android/data/com.nazzel.app -type f -mmin -15 -exec ls -l {} \\; 2>/dev/null | head -10"
+      "name": "e-library",
+      "tap": "المكتبة",
+      "settle": 3
+    },
+    {
+      "name": "e-library-dump",
+      "shell": "uiautomator dump /sdcard/e2.xml >/dev/null 2>&1; grep -oE 'text=\"[^\"]*\"' /sdcard/e2.xml | sort -u | head -25"
     },
     {
       "name": "e-restore",
-      "shell": "for d in '/sdcard/Movies/نزّل' '/sdcard/Movies/Nazzel' '/sdcard/Download/نزّل' '/sdcard/Download/Nazzel' '/sdcard/نزّل' '/sdcard/Nazzel'; do if [ -f \"$d\" ]; then rm -f \"$d\"; mkdir -p \"$d\"; echo \"restored $d\"; fi; done"
+      "shell": "for d in '/sdcard/Movies/نزّل' '/sdcard/Music/نزّل'; do if [ -f \"$d\" ]; then rm -f \"$d\"; mkdir -p \"$d\"; echo \"restored $d\"; fi; done"
     },
     {
       "name": "z-logcat",
