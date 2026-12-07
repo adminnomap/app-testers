@@ -1,0 +1,49 @@
+{
+ "name": "run24 test13 home+engine screenshots",
+ "app_id": "com.nazzel.app",
+ "cold_start": true,
+ "steps": [
+  {
+   "name": "0-version",
+   "shell": "dumpsys package com.nazzel.app | grep -E 'versionCode|versionName'"
+  },
+  {
+   "name": "0-root",
+   "adb_raw": "root",
+   "settle": 3
+  },
+  {
+   "name": "0-clean",
+   "shell": "rm -rf /data/user/0/com.nazzel.app/files/Nazzel_private; logcat -c; echo ok"
+  },
+  {
+   "name": "t-accept",
+   "tap": "موافق",
+   "settle": 4
+  },
+  {
+   "name": "home",
+   "shell": "uiautomator dump /sdcard/h.xml >/dev/null 2>&1; echo \"--home--\"; cat /sdcard/h.xml | tr \">\" \"\\n\" | grep -oE \"text=\\\"[^\\\"]*\\\"\" | grep -vE \"=\\\"\\\"\" | head 44"
+  },
+  {
+   "name": "home-check",
+   "shell": "cat /sdcard/h.xml | grep -c 'أو اختار جودة'; cat /sdcard/h.xml | grep -c 'المحرك بيتجهز'; echo '--above: gode-line count / engine-line count'"
+  },
+  {
+   "name": "set-open",
+   "shell": "uiautomator dump /sdcard/f.xml >/dev/null 2>&1; X=$(cat /sdcard/f.xml); tapby() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"text=\\\"$1\\\"\" | head -1); [ -n \"$L\" ] || L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"content-desc=\\\"$1\\\"\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; if tapby \"الإعدادات\"; then echo TAPPED; fi; sleep 4; uiautomator dump /sdcard/s.xml >/dev/null 2>&1; echo \"--settings--\"; cat /sdcard/s.xml | tr \">\" \"\\n\" | grep -oE \"text=\\\"[^\\\"]*\\\"\" | grep -vE \"=\\\"\\\"\" | head 46"
+  },
+  {
+   "name": "set-engine",
+   "shell": "cat /sdcard/s.xml | grep -oE 'text=\"[^\"]*\"' | grep -vE '=\"\"' | head -46; echo '--engine-line--'; cat /sdcard/s.xml | grep -c 'بيتجهز'"
+  },
+  {
+   "name": "set-scroll",
+   "shell": "input swipe 540 1600 540 900 400; sleep 2; uiautomator dump /sdcard/s2.xml >/dev/null 2>&1; echo \"--settings2--\"; cat /sdcard/s2.xml | tr \">\" \"\\n\" | grep -oE \"text=\\\"[^\\\"]*\\\"\" | grep -vE \"=\\\"\\\"\" | head 40"
+  },
+  {
+   "name": "z-logcat",
+   "logcat": true
+  }
+ ]
+}
