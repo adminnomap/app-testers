@@ -28,7 +28,12 @@ export APP_ID
 # named `x; id` would run `id` on the emulator, as root when `adb root` ran above.
 # scripts/device_state.py already refuses such a value; the same rule applies here.
 case "$APP_ID" in ""|*[!A-Za-z0-9._-]*) echo "::error::invalid app id from the APK or app_id: refusing to pass it to adb"; exit 1 ;; esac
-adb install -r -g app.apk || adb install -r app.apk
+if ! adb install -r -g app.apk; then
+  if ! adb install -r app.apk; then
+    echo "::error::adb install failed: the APK was not installed and nothing was tested. Check the ABI (unzip -l app.apk | grep lib/) against x86_64."
+    exit 1
+  fi
+fi
 adb shell settings put system font_scale "${FONT_SCALE:-1.0}"
 [ "${THEME:-light}" = dark ] && adb shell cmd uimode night yes
 
