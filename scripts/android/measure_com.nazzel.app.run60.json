@@ -1,0 +1,36 @@
+{
+ "name": "run60 1.0.32 four screens",
+ "app_id": "com.nazzel.app",
+ "cold_start": true,
+ "steps": [
+  {
+   "name": "0-version",
+   "shell": "set +e; date +%H:%M:%S; dumpsys package com.nazzel.app | grep -E 'versionName|versionCode|primaryCpuAbi' | head -4"
+  },
+  {
+   "name": "t-accept",
+   "tap": "موافق",
+   "settle": 4
+  },
+  {
+   "name": "sc-home",
+   "shell": "set +e; uiautomator dump /sdcard/f.xml >/dev/null 2>&1; X=$(cat /sdcard/f.xml); tapby() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"text=\\\"$1\\\"\" | head -1); [ -n \"$L\" ] || L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"content-desc=\\\"$1\\\"\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; sdump() { for k in 1 2 3 4 5; do uiautomator dump /sdcard/sd.xml >/dev/null 2>&1; X=$(cat /sdcard/sd.xml); if [ -n \"$(echo \"$X\" | tr \">\" \"\\n\" | grep -oE \"text=\\\"[^\\\"]+\\\"\" | head -1)\" ]; then return 0; fi; sleep 1; done; return 1; }; sdump; if tapby 'الرئيسية'; then echo TAB:home; fi; sleep 3; sdump; echo '--texts--'; echo \"$X\" | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]+\"' | head -12"
+  },
+  {
+   "name": "sc-downloads",
+   "shell": "set +e; uiautomator dump /sdcard/f.xml >/dev/null 2>&1; X=$(cat /sdcard/f.xml); tapby() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"text=\\\"$1\\\"\" | head -1); [ -n \"$L\" ] || L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"content-desc=\\\"$1\\\"\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; sdump() { for k in 1 2 3 4 5; do uiautomator dump /sdcard/sd.xml >/dev/null 2>&1; X=$(cat /sdcard/sd.xml); if [ -n \"$(echo \"$X\" | tr \">\" \"\\n\" | grep -oE \"text=\\\"[^\\\"]+\\\"\" | head -1)\" ]; then return 0; fi; sleep 1; done; return 1; }; sdump; if tapby 'التحميلات'; then echo TAB:downloads; fi; sleep 3; sdump; echo '--texts--'; echo \"$X\" | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]+\"' | head -12"
+  },
+  {
+   "name": "sc-library",
+   "shell": "set +e; uiautomator dump /sdcard/f.xml >/dev/null 2>&1; X=$(cat /sdcard/f.xml); tapby() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"text=\\\"$1\\\"\" | head -1); [ -n \"$L\" ] || L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"content-desc=\\\"$1\\\"\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; sdump() { for k in 1 2 3 4 5; do uiautomator dump /sdcard/sd.xml >/dev/null 2>&1; X=$(cat /sdcard/sd.xml); if [ -n \"$(echo \"$X\" | tr \">\" \"\\n\" | grep -oE \"text=\\\"[^\\\"]+\\\"\" | head -1)\" ]; then return 0; fi; sleep 1; done; return 1; }; sdump; if tapby 'المكتبة'; then echo TAB:library; fi; sleep 3; sdump; echo '--texts--'; echo \"$X\" | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]+\"' | head -12"
+  },
+  {
+   "name": "sc-settings",
+   "shell": "set +e; uiautomator dump /sdcard/f.xml >/dev/null 2>&1; X=$(cat /sdcard/f.xml); tapby() { L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"text=\\\"$1\\\"\" | head -1); [ -n \"$L\" ] || L=$(echo \"$X\" | tr \">\" \"\\n\" | grep -F \"content-desc=\\\"$1\\\"\" | head -1); B=$(echo \"$L\" | grep -oE \"\\[[0-9]+,[0-9]+\\]\\[[0-9]+,[0-9]+\\]\"); [ -n \"$B\" ] || return 1; N=$(echo \"$B\" | grep -oE \"[0-9]+\" | tr \"\\n\" \" \"); set -- $N; input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }; sdump() { for k in 1 2 3 4 5; do uiautomator dump /sdcard/sd.xml >/dev/null 2>&1; X=$(cat /sdcard/sd.xml); if [ -n \"$(echo \"$X\" | tr \">\" \"\\n\" | grep -oE \"text=\\\"[^\\\"]+\\\"\" | head -1)\" ]; then return 0; fi; sleep 1; done; return 1; }; sdump; if tapby 'الإعدادات'; then echo TAB:settings; fi; sleep 3; sdump; echo '--texts--'; echo \"$X\" | tr \">\" \"\\n\" | grep -oE 'text=\"[^\"]+\"' | head -14"
+  },
+  {
+   "name": "z-logcat",
+   "logcat": true
+  }
+ ]
+}
