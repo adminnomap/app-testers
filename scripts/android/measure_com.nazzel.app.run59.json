@@ -13,6 +13,14 @@
    "settle": 3
   },
   {
+   "name": "0-push",
+   "adb_raw": "push app.apk /data/local/tmp/app.apk"
+  },
+  {
+   "name": "0-pm-install",
+   "shell": "set +e; pm install -r -g /data/local/tmp/app.apk 2>&1 | head -6; echo '--after--'; pm list packages | grep nazzel; pm path com.nazzel.app; echo '--dumpsys--'; dumpsys package com.nazzel.app | grep -E 'versionName|versionCode|primaryCpuAbi' | head -4"
+  },
+  {
    "name": "0-abi",
    "shell": "set +e; echo ro.product.cpu.abilist=$(getprop ro.product.cpu.abilist); echo ro.dalvik.vm.isa.arm64=$(getprop ro.dalvik.vm.isa.arm64); echo ro.enable.native.bridge.exec=$(getprop ro.enable.native.bridge.exec); ls /system/lib64/arm64 2>/dev/null | head -3; getprop persist.sys.nativebridge"
   },
